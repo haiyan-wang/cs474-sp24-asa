@@ -7,6 +7,8 @@ import pyproj
 import os
 import geopandas as gpd
 from geopandas.tools import sjoin
+from shapely.geometry import Point
+from collections import Counter, OrderedDict
 
 # Function to read data from a csv file
 def read_data(file_path):
@@ -24,7 +26,21 @@ def map_coords_to_regions(coords_path, regions_path, regions_labels_col):
     coords_df = read_GeoData(coords_path)
     regions_gdf = read_GeoData(regions_path)
 
-    print(coords_df.head())
+    # Assign an ID to each region
+    regions_gdf['region_id'] = range(len(regions_gdf))
+
+    # Create a new column in the points dataframe to store the polygon ID
+    coords_df['region_id'] = None
+
+    # Iterate over each point and check which polygon it belongs to
+    for idx, point in coords_df.iterrows():
+        for poly_idx, polygon in regions_gdf.iterrows():
+            if point.geometry.within(polygon.geometry):
+                coords_df.at[idx, 'region_id'] = polygon.region_id
+                break
+
+    return coords_df
+
 
     ### reference https://gis.stackexchange.com/questions/208546/check-if-a-point-falls-within-a-multipolygon-with-python
     # point = geopandas.GeoDataFrame.from_file('points.shp') 
@@ -91,10 +107,36 @@ def main():
     chicago_pol_sentiment_df = chicago_pol_sentiment_df.astype({'DISTRICT': 'int32'})
 
 
-    map_coords_to_regions(chicago_bus_stops_path, chicago_pol_dists_path, 'dist_num')
+    mapped_df = map_coords_to_regions(chicago_bus_stops_path, chicago_pol_dists_path, 'dist_num')
 
     chicago_pol_dists_gdf = read_GeoData(chicago_pol_dists_path)
 
+    bus_stop_dict = dict(list(OrderedDict(Counter(mapped_df['region_id']).items()).items()))
+    sentiment_dict = dict(sorted(Counter(chicago_pol_sentiment_df['DISTRICT']).items()))
+
+    bus_sentiment_dict = []
+    for i in range(26):
+        n_bus = 0
+        sentiment = 0
+        if i in bus_stop_dict:
+            n_bus = bus_stop_dict[i]
+        if i in sentiment_dict:
+            sentiment = sentiment_dict[i]
+        bus_sentiment_dict.append((i, n_bus, sentiment))
+
+    bus_sentiment_df = pd.DataFrame(bus_sentiment_dict, columns=['District', 'Num Bus Stop', 'Police Sentiment'])
+
+    # Plot scatter plot
+    plt.scatter(bus_sentiment_df['Num Bus Stop'], bus_sentiment_df['Police Sentiment'])
+    plt.xlabel('Num Bus Stop')
+    plt.ylabel('Police Sentiment')
+    plt.title('Scatter Plot of Num Bus Stop vs Police Sentiment')
+    plt.grid(True)
+    plt.show()
+
+    # Compute correlation
+    correlation = bus_sentiment_df['Num Bus Stop'].corr(bus_sentiment_df['Police Sentiment'])
+    print(f"Correlation between Num Bus Stop and Police Sentiment: {correlation}")
 
 if __name__ == "__main__":
     main()
