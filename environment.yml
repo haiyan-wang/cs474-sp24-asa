@@ -1,0 +1,15 @@
+name: cs474-asa
+channels:
+  - defaults
+dependencies:
+  - python=3.9
+  - scikit-learn
+  - fiona
+  - matplotlib
+  - shapely
+  - pandas
+  - pyproj
+  - geopandas
+  - numpy
+  - ipykernel
+prefix: /opt/anaconda3/envs/cs474-asa
