@@ -106,13 +106,13 @@ def main():
     chicago_pol_sentiment_df = chicago_pol_sentiment_df.dropna(subset=['DISTRICT'])
     chicago_pol_sentiment_df = chicago_pol_sentiment_df.astype({'DISTRICT': 'int32'})
 
-
+    
     mapped_df = map_coords_to_regions(chicago_bus_stops_path, chicago_pol_dists_path, 'dist_num')
 
     chicago_pol_dists_gdf = read_GeoData(chicago_pol_dists_path)
 
     bus_stop_dict = dict(list(OrderedDict(Counter(mapped_df['region_id']).items()).items()))
-    sentiment_dict = dict(sorted(Counter(chicago_pol_sentiment_df['DISTRICT']).items()))
+    sentiment_dict = dict(chicago_pol_sentiment_df.groupby('DISTRICT')['SAFETY'].mean())
 
     bus_sentiment_dict = []
     for i in range(26):
