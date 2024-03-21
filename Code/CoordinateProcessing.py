@@ -26,6 +26,7 @@ def map_coords_to_regions(coords_path, regions_path, regions_labels_col):
     coords_df = read_GeoData(coords_path)
     regions_gdf = read_GeoData(regions_path)
 
+    #TODO: Rewrite this function to use actual police district numbers, maybe use geopandas sjoin
     # Assign an ID to each region
     regions_gdf['region_id'] = range(len(regions_gdf))
 
@@ -38,6 +39,7 @@ def map_coords_to_regions(coords_path, regions_path, regions_labels_col):
             if point.geometry.within(polygon.geometry):
                 coords_df.at[idx, 'region_id'] = polygon.region_id
                 break
+    # TODO: Look into why so many bus stops assigned to NONE
 
     return coords_df
 
