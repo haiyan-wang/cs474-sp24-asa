@@ -1,3 +1,4 @@
 /data/Chicago/Targets/Chicago_Crime_Data_2001_pres.csv filter=lfs diff=lfs merge=lfs -text
 /data/Seattle/Code_Complaints_and_Violations.csv filter=lfs diff=lfs merge=lfs -text
 /data/Seattle/Seattle_Code_Complaints_and_Violations.csv filter=lfs diff=lfs merge=lfs -text
+/data/Seattle/Seattle_Customer_Service_Public_Requests.csv filter=lfs diff=lfs merge=lfs -text
