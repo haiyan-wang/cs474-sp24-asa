@@ -7,3 +7,6 @@
 /data/Seattle/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a0000000f.gdbtable filter=lfs diff=lfs merge=lfs -text
 /data/Seattle/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a00000012.gdbtable filter=lfs diff=lfs merge=lfs -text
 /data/Chicago/Infrastructure/BuildingFootprints.geojson filter=lfs diff=lfs merge=lfs -text
+/data/Second_census/nhgis0004_ds172_2010_block.csv filter=lfs diff=lfs merge=lfs -text
+/data/Second_census/nhgis0004_ds258_2020_block.csv filter=lfs diff=lfs merge=lfs -text
+/data/Second_census/nhgis0004_ts_nominal_tract.csv filter=lfs diff=lfs merge=lfs -text
