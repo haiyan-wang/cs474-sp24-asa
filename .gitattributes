@@ -11,3 +11,4 @@
 /data/Second_census/nhgis0004_ds258_2020_block.csv filter=lfs diff=lfs merge=lfs -text
 /data/Second_census/nhgis0004_ts_nominal_tract.csv filter=lfs diff=lfs merge=lfs -text
 /data/Chicago/Processed_Datasets/Chicago_Violent_Crime_Preprocessed.geojson filter=lfs diff=lfs merge=lfs -text
+/data/national_level_variables.csv filter=lfs diff=lfs merge=lfs -text
