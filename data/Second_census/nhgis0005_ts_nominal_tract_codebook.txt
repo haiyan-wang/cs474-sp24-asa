@@ -1,0 +1,1457 @@
+--------------------------------------------------------------------------------
+Codebook for NHGIS data file 'nhgis0005_ts_nominal_tract'
+--------------------------------------------------------------------------------
+ 
+Contents
+    - Data Summary
+    - Data Dictionary
+    - Geographic Integration Methods
+    - Source Data
+    - Citation and Use
+ 
+Detailed notes on time series design and comparability are available at: 
+    https://www.nhgis.org/sites/www.nhgis.org/files/nhgis_time_series_tables.pdf 
+ 
+--------------------------------------------------------------------------------
+Data Summary
+--------------------------------------------------------------------------------
+ 
+Time series layout:     Time varies by column
+Geographic level:       Census Tract (by State--County)
+Geographic integration: Nominal
+Measurement times:      2008-2012, 2013-2017, 2018-2022
+
+!WARNING! In a "Time varies by column" layout, each row provides statistics
+          from multiple censuses for areas that had a matching code across
+          time. For the Census Tract geographic level, matching codes may
+          refer to distinctly different areas in different censuses. We
+          strongly recommend checking GIS files to determine the geographic
+          consistency of your areas of interest for your period of interest.
+ 
+Tables:
+ 
+1. Total Population
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: AV0
+ 
+2. Persons by Sex [2]
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: AV1
+ 
+3. Persons by Age [2]: Children and Adults
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: D08
+ 
+4. Persons by Race [5*]
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: B18
+ 
+5. Persons of Hispanic or Latino Origin
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: A35
+ 
+6. Total Households
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: AR5
+ 
+7. Persons of Marrying Age* by Sex [2] by Marital Status [6]
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: BL1
+ 
+8. Persons 25 Years and Over by Educational Attainment [3]
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: B69
+ 
+9. Persons 16 Years and Over by Labor Force and Employment Status [6]
+   Selected year(s): 2008-2012, 2013-2017, 2018-2022
+   Code: B84
+ 
+10. Commuters by Travel Time to Work [8]
+    Selected year(s): 2008-2012, 2013-2017, 2018-2022
+    Code: C50
+ 
+11. Median Household Income in Previous Year
+    Selected year(s): 2008-2012, 2013-2017, 2018-2022
+    Code: B79
+ 
+12. Persons* below Poverty Level in Previous Year
+    Selected year(s): 2008-2012, 2013-2017, 2018-2022
+    Code: CL6
+ 
+13. Total Housing Units
+    Selected year(s): 2008-2012, 2013-2017, 2018-2022
+    Code: A41
+ 
+14. Housing Units by Occupancy Status [2]
+    Selected year(s): 2008-2012, 2013-2017, 2018-2022
+    Code: A43
+ 
+--------------------------------------------------------------------------------
+Data Dictionary
+--------------------------------------------------------------------------------
+ 
+Context Fields 
+        NHGISCODE:   NHGIS Integrated Geographic Unit Code
+        GJOIN2012:   GIS Join Match Code, 2012
+        GJOIN2017:   GIS Join Match Code, 2017
+        GJOIN2022:   GIS Join Match Code, 2022
+        STATE:       NHGIS Integrated State Name
+        STATEFP:     FIPS State Code
+        STATENH:     NHGIS Integrated State Code
+        COUNTY:      NHGIS Integrated County Name
+        COUNTYFP:    FIPS County Code
+        COUNTYNH:    NHGIS Integrated County Code
+        TRACTA:      NHGIS Integrated Census Tract Code
+        NAME2012:    Area Name, 2012
+        NAME2017:    Area Name, 2017
+        NAME2022:    Area Name, 2022
+ 
+Table 1: (AV0) Total Population
+    Time series AA: Persons: Total
+        AV0AA125:    2008-2012: Persons: Total
+        AV0AA125M:   Margin of error: 2008-2012: Persons: Total
+        AV0AA175:    2013-2017: Persons: Total
+        AV0AA175M:   Margin of error: 2013-2017: Persons: Total
+        AV0AA225:    2018-2022: Persons: Total
+        AV0AA225M:   Margin of error: 2018-2022: Persons: Total
+ 
+Table 2: (AV1) Persons by Sex [2]
+    Time series AA: Persons: Male
+        AV1AA125:    2008-2012: Persons: Male
+        AV1AA125M:   Margin of error: 2008-2012: Persons: Male
+        AV1AA175:    2013-2017: Persons: Male
+        AV1AA175M:   Margin of error: 2013-2017: Persons: Male
+        AV1AA225:    2018-2022: Persons: Male
+        AV1AA225M:   Margin of error: 2018-2022: Persons: Male
+    Time series AB: Persons: Female
+        AV1AB125:    2008-2012: Persons: Female
+        AV1AB125M:   Margin of error: 2008-2012: Persons: Female
+        AV1AB175:    2013-2017: Persons: Female
+        AV1AB175M:   Margin of error: 2013-2017: Persons: Female
+        AV1AB225:    2018-2022: Persons: Female
+        AV1AB225M:   Margin of error: 2018-2022: Persons: Female
+ 
+Table 3: (D08) Persons by Age [2]: Children and Adults
+    Time series AA: Persons: Under 18 years
+        D08AA125:    2008-2012: Persons: Under 18 years
+        D08AA125M:   Margin of error: 2008-2012: Persons: Under 18 years
+        D08AA175:    2013-2017: Persons: Under 18 years
+        D08AA175M:   Margin of error: 2013-2017: Persons: Under 18 years
+        D08AA225:    2018-2022: Persons: Under 18 years
+        D08AA225M:   Margin of error: 2018-2022: Persons: Under 18 years
+    Time series AB: Persons: 18 years and over
+        D08AB125:    2008-2012: Persons: 18 years and over
+        D08AB125M:   Margin of error: 2008-2012: Persons: 18 years and over
+        D08AB175:    2013-2017: Persons: 18 years and over
+        D08AB175M:   Margin of error: 2013-2017: Persons: 18 years and over
+        D08AB225:    2018-2022: Persons: 18 years and over
+        D08AB225M:   Margin of error: 2018-2022: Persons: 18 years and over
+ 
+Table 4: (B18) Persons by Race [5*]
+    Time series AA: Persons: White (single race)
+        B18AA125:    2008-2012: Persons: White (single race)
+        B18AA125M:   Margin of error: 2008-2012: Persons: White (single race)
+        B18AA175:    2013-2017: Persons: White (single race)
+        B18AA175M:   Margin of error: 2013-2017: Persons: White (single race)
+        B18AA225:    2018-2022: Persons: White (single race)
+        B18AA225M:   Margin of error: 2018-2022: Persons: White (single race)
+    Time series AB: Persons: Black or African American (single race)
+        B18AB125:    2008-2012: Persons: Black or African American (single race)
+        B18AB125M:   Margin of error: 2008-2012: Persons: Black or African American (single race)
+        B18AB175:    2013-2017: Persons: Black or African American (single race)
+        B18AB175M:   Margin of error: 2013-2017: Persons: Black or African American (single race)
+        B18AB225:    2018-2022: Persons: Black or African American (single race)
+        B18AB225M:   Margin of error: 2018-2022: Persons: Black or African American (single race)
+    Time series AC: Persons: American Indian and Alaska Native (single race)
+        B18AC125:    2008-2012: Persons: American Indian and Alaska Native (single race)
+        B18AC125M:   Margin of error: 2008-2012: Persons: American Indian and Alaska Native (single race)
+        B18AC175:    2013-2017: Persons: American Indian and Alaska Native (single race)
+        B18AC175M:   Margin of error: 2013-2017: Persons: American Indian and Alaska Native (single race)
+        B18AC225:    2018-2022: Persons: American Indian and Alaska Native (single race)
+        B18AC225M:   Margin of error: 2018-2022: Persons: American Indian and Alaska Native (single race)
+    Time series AD: Persons: Asian and Pacific Islander and Other Race (single race)
+        B18AD125:    2008-2012: Persons: Asian and Pacific Islander and Other Race (single race)
+        B18AD125M:   Margin of error: 2008-2012: Persons: Asian and Pacific Islander and Other Race (single race)
+        B18AD175:    2013-2017: Persons: Asian and Pacific Islander and Other Race (single race)
+        B18AD175M:   Margin of error: 2013-2017: Persons: Asian and Pacific Islander and Other Race (single race)
+        B18AD225:    2018-2022: Persons: Asian and Pacific Islander and Other Race (single race)
+        B18AD225M:   Margin of error: 2018-2022: Persons: Asian and Pacific Islander and Other Race (single race)
+    Time series AE: Persons: Two or More Races
+        B18AE125:    2008-2012: Persons: Two or More Races
+        B18AE125M:   Margin of error: 2008-2012: Persons: Two or More Races
+        B18AE175:    2013-2017: Persons: Two or More Races
+        B18AE175M:   Margin of error: 2013-2017: Persons: Two or More Races
+        B18AE225:    2018-2022: Persons: Two or More Races
+        B18AE225M:   Margin of error: 2018-2022: Persons: Two or More Races
+ 
+Table 5: (A35) Persons of Hispanic or Latino Origin
+    Time series AA: Persons: Hispanic or Latino
+        A35AA125:    2008-2012: Persons: Hispanic or Latino
+        A35AA125M:   Margin of error: 2008-2012: Persons: Hispanic or Latino
+        A35AA175:    2013-2017: Persons: Hispanic or Latino
+        A35AA175M:   Margin of error: 2013-2017: Persons: Hispanic or Latino
+        A35AA225:    2018-2022: Persons: Hispanic or Latino
+        A35AA225M:   Margin of error: 2018-2022: Persons: Hispanic or Latino
+ 
+Table 6: (AR5) Total Households
+    Time series AA: Households: Total
+        AR5AA125:    2008-2012: Households: Total
+        AR5AA125M:   Margin of error: 2008-2012: Households: Total
+        AR5AA175:    2013-2017: Households: Total
+        AR5AA175M:   Margin of error: 2013-2017: Households: Total
+        AR5AA225:    2018-2022: Households: Total
+        AR5AA225M:   Margin of error: 2018-2022: Households: Total
+ 
+Table 7: (BL1) Persons of Marrying Age* by Sex [2] by Marital Status [6]
+    Time series AA: Persons: Male ~ Never married
+        BL1AA125:    2008-2012: Persons: Male ~ Never married
+        BL1AA125M:   Margin of error: 2008-2012: Persons: Male ~ Never married
+        BL1AA175:    2013-2017: Persons: Male ~ Never married
+        BL1AA175M:   Margin of error: 2013-2017: Persons: Male ~ Never married
+        BL1AA225:    2018-2022: Persons: Male ~ Never married
+        BL1AA225M:   Margin of error: 2018-2022: Persons: Male ~ Never married
+    Time series AB: Persons: Male ~ Now married
+        BL1AB125:    2008-2012: Persons: Male ~ Now married
+        BL1AB125M:   Margin of error: 2008-2012: Persons: Male ~ Now married
+        BL1AB175:    2013-2017: Persons: Male ~ Now married
+        BL1AB175M:   Margin of error: 2013-2017: Persons: Male ~ Now married
+        BL1AB225:    2018-2022: Persons: Male ~ Now married
+        BL1AB225M:   Margin of error: 2018-2022: Persons: Male ~ Now married
+    Time series AC: Persons: Male ~ Now married--Not separated
+        BL1AC125:    2008-2012: Persons: Male ~ Now married--Not separated
+        BL1AC125M:   Margin of error: 2008-2012: Persons: Male ~ Now married--Not separated
+        BL1AC175:    2013-2017: Persons: Male ~ Now married--Not separated
+        BL1AC175M:   Margin of error: 2013-2017: Persons: Male ~ Now married--Not separated
+        BL1AC225:    2018-2022: Persons: Male ~ Now married--Not separated
+        BL1AC225M:   Margin of error: 2018-2022: Persons: Male ~ Now married--Not separated
+    Time series AD: Persons: Male ~ Now married--Separated
+        BL1AD125:    2008-2012: Persons: Male ~ Now married--Separated
+        BL1AD125M:   Margin of error: 2008-2012: Persons: Male ~ Now married--Separated
+        BL1AD175:    2013-2017: Persons: Male ~ Now married--Separated
+        BL1AD175M:   Margin of error: 2013-2017: Persons: Male ~ Now married--Separated
+        BL1AD225:    2018-2022: Persons: Male ~ Now married--Separated
+        BL1AD225M:   Margin of error: 2018-2022: Persons: Male ~ Now married--Separated
+    Time series AE: Persons: Male ~ Widowed
+        BL1AE125:    2008-2012: Persons: Male ~ Widowed
+        BL1AE125M:   Margin of error: 2008-2012: Persons: Male ~ Widowed
+        BL1AE175:    2013-2017: Persons: Male ~ Widowed
+        BL1AE175M:   Margin of error: 2013-2017: Persons: Male ~ Widowed
+        BL1AE225:    2018-2022: Persons: Male ~ Widowed
+        BL1AE225M:   Margin of error: 2018-2022: Persons: Male ~ Widowed
+    Time series AF: Persons: Male ~ Divorced
+        BL1AF125:    2008-2012: Persons: Male ~ Divorced
+        BL1AF125M:   Margin of error: 2008-2012: Persons: Male ~ Divorced
+        BL1AF175:    2013-2017: Persons: Male ~ Divorced
+        BL1AF175M:   Margin of error: 2013-2017: Persons: Male ~ Divorced
+        BL1AF225:    2018-2022: Persons: Male ~ Divorced
+        BL1AF225M:   Margin of error: 2018-2022: Persons: Male ~ Divorced
+    Time series AG: Persons: Female ~ Never married
+        BL1AG125:    2008-2012: Persons: Female ~ Never married
+        BL1AG125M:   Margin of error: 2008-2012: Persons: Female ~ Never married
+        BL1AG175:    2013-2017: Persons: Female ~ Never married
+        BL1AG175M:   Margin of error: 2013-2017: Persons: Female ~ Never married
+        BL1AG225:    2018-2022: Persons: Female ~ Never married
+        BL1AG225M:   Margin of error: 2018-2022: Persons: Female ~ Never married
+    Time series AH: Persons: Female ~ Now married
+        BL1AH125:    2008-2012: Persons: Female ~ Now married
+        BL1AH125M:   Margin of error: 2008-2012: Persons: Female ~ Now married
+        BL1AH175:    2013-2017: Persons: Female ~ Now married
+        BL1AH175M:   Margin of error: 2013-2017: Persons: Female ~ Now married
+        BL1AH225:    2018-2022: Persons: Female ~ Now married
+        BL1AH225M:   Margin of error: 2018-2022: Persons: Female ~ Now married
+    Time series AI: Persons: Female ~ Now married--Not separated
+        BL1AI125:    2008-2012: Persons: Female ~ Now married--Not separated
+        BL1AI125M:   Margin of error: 2008-2012: Persons: Female ~ Now married--Not separated
+        BL1AI175:    2013-2017: Persons: Female ~ Now married--Not separated
+        BL1AI175M:   Margin of error: 2013-2017: Persons: Female ~ Now married--Not separated
+        BL1AI225:    2018-2022: Persons: Female ~ Now married--Not separated
+        BL1AI225M:   Margin of error: 2018-2022: Persons: Female ~ Now married--Not separated
+    Time series AJ: Persons: Female ~ Now married--Separated
+        BL1AJ125:    2008-2012: Persons: Female ~ Now married--Separated
+        BL1AJ125M:   Margin of error: 2008-2012: Persons: Female ~ Now married--Separated
+        BL1AJ175:    2013-2017: Persons: Female ~ Now married--Separated
+        BL1AJ175M:   Margin of error: 2013-2017: Persons: Female ~ Now married--Separated
+        BL1AJ225:    2018-2022: Persons: Female ~ Now married--Separated
+        BL1AJ225M:   Margin of error: 2018-2022: Persons: Female ~ Now married--Separated
+    Time series AK: Persons: Female ~ Widowed
+        BL1AK125:    2008-2012: Persons: Female ~ Widowed
+        BL1AK125M:   Margin of error: 2008-2012: Persons: Female ~ Widowed
+        BL1AK175:    2013-2017: Persons: Female ~ Widowed
+        BL1AK175M:   Margin of error: 2013-2017: Persons: Female ~ Widowed
+        BL1AK225:    2018-2022: Persons: Female ~ Widowed
+        BL1AK225M:   Margin of error: 2018-2022: Persons: Female ~ Widowed
+    Time series AL: Persons: Female ~ Divorced
+        BL1AL125:    2008-2012: Persons: Female ~ Divorced
+        BL1AL125M:   Margin of error: 2008-2012: Persons: Female ~ Divorced
+        BL1AL175:    2013-2017: Persons: Female ~ Divorced
+        BL1AL175M:   Margin of error: 2013-2017: Persons: Female ~ Divorced
+        BL1AL225:    2018-2022: Persons: Female ~ Divorced
+        BL1AL225M:   Margin of error: 2018-2022: Persons: Female ~ Divorced
+ 
+Table 8: (B69) Persons 25 Years and Over by Educational Attainment [3]
+    Time series AA: Persons: 25 years and over ~ Less than 9th grade
+        B69AA125:    2008-2012: Persons: 25 years and over ~ Less than 9th grade
+        B69AA125M:   Margin of error: 2008-2012: Persons: 25 years and over ~ Less than 9th grade
+        B69AA175:    2013-2017: Persons: 25 years and over ~ Less than 9th grade
+        B69AA175M:   Margin of error: 2013-2017: Persons: 25 years and over ~ Less than 9th grade
+        B69AA225:    2018-2022: Persons: 25 years and over ~ Less than 9th grade
+        B69AA225M:   Margin of error: 2018-2022: Persons: 25 years and over ~ Less than 9th grade
+    Time series AB: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+        B69AB125:    2008-2012: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+        B69AB125M:   Margin of error: 2008-2012: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+        B69AB175:    2013-2017: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+        B69AB175M:   Margin of error: 2013-2017: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+        B69AB225:    2018-2022: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+        B69AB225M:   Margin of error: 2018-2022: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+    Time series AC: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+        B69AC125:    2008-2012: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+        B69AC125M:   Margin of error: 2008-2012: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+        B69AC175:    2013-2017: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+        B69AC175M:   Margin of error: 2013-2017: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+        B69AC225:    2018-2022: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+        B69AC225M:   Margin of error: 2018-2022: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+ 
+Table 9: (B84) Persons 16 Years and Over by Labor Force and Employment Status [6]
+    Time series AA: Persons: 16 years and over ~ In labor force
+        B84AA125:    2008-2012: Persons: 16 years and over ~ In labor force
+        B84AA125M:   Margin of error: 2008-2012: Persons: 16 years and over ~ In labor force
+        B84AA175:    2013-2017: Persons: 16 years and over ~ In labor force
+        B84AA175M:   Margin of error: 2013-2017: Persons: 16 years and over ~ In labor force
+        B84AA225:    2018-2022: Persons: 16 years and over ~ In labor force
+        B84AA225M:   Margin of error: 2018-2022: Persons: 16 years and over ~ In labor force
+    Time series AB: Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AB125:    2008-2012: Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AB125M:   Margin of error: 2008-2012: Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AB175:    2013-2017: Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AB175M:   Margin of error: 2013-2017: Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AB225:    2018-2022: Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AB225M:   Margin of error: 2018-2022: Persons: 16 years and over ~ In labor force--In Armed Forces
+    Time series AC: Persons: 16 years and over ~ In labor force--Civilian
+        B84AC125:    2008-2012: Persons: 16 years and over ~ In labor force--Civilian
+        B84AC125M:   Margin of error: 2008-2012: Persons: 16 years and over ~ In labor force--Civilian
+        B84AC175:    2013-2017: Persons: 16 years and over ~ In labor force--Civilian
+        B84AC175M:   Margin of error: 2013-2017: Persons: 16 years and over ~ In labor force--Civilian
+        B84AC225:    2018-2022: Persons: 16 years and over ~ In labor force--Civilian
+        B84AC225M:   Margin of error: 2018-2022: Persons: 16 years and over ~ In labor force--Civilian
+    Time series AD: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AD125:    2008-2012: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AD125M:   Margin of error: 2008-2012: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AD175:    2013-2017: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AD175M:   Margin of error: 2013-2017: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AD225:    2018-2022: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AD225M:   Margin of error: 2018-2022: Persons: 16 years and over ~ In labor force--Civilian--Employed
+    Time series AE: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AE125:    2008-2012: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AE125M:   Margin of error: 2008-2012: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AE175:    2013-2017: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AE175M:   Margin of error: 2013-2017: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AE225:    2018-2022: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AE225M:   Margin of error: 2018-2022: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+    Time series AF: Persons: 16 years and over ~ Not in labor force
+        B84AF125:    2008-2012: Persons: 16 years and over ~ Not in labor force
+        B84AF125M:   Margin of error: 2008-2012: Persons: 16 years and over ~ Not in labor force
+        B84AF175:    2013-2017: Persons: 16 years and over ~ Not in labor force
+        B84AF175M:   Margin of error: 2013-2017: Persons: 16 years and over ~ Not in labor force
+        B84AF225:    2018-2022: Persons: 16 years and over ~ Not in labor force
+        B84AF225M:   Margin of error: 2018-2022: Persons: 16 years and over ~ Not in labor force
+ 
+Table 10: (C50) Commuters by Travel Time to Work [8]
+    Time series AA: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+        C50AA125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+        C50AA125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+        C50AA175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+        C50AA175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+        C50AA225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+        C50AA225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+    Time series AB: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+        C50AB125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+        C50AB125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+        C50AB175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+        C50AB175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+        C50AB225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+        C50AB225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+    Time series AC: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+        C50AC125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+        C50AC125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+        C50AC175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+        C50AC175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+        C50AC225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+        C50AC225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+    Time series AD: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+        C50AD125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+        C50AD125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+        C50AD175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+        C50AD175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+        C50AD225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+        C50AD225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+    Time series AE: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+        C50AE125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+        C50AE125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+        C50AE175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+        C50AE175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+        C50AE225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+        C50AE225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+    Time series AF: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+        C50AF125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+        C50AF125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+        C50AF175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+        C50AF175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+        C50AF225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+        C50AF225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+    Time series AG: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+        C50AG125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+        C50AG125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+        C50AG175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+        C50AG175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+        C50AG225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+        C50AG225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+    Time series AH: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+        C50AH125:    2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+        C50AH125M:   Margin of error: 2008-2012: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+        C50AH175:    2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+        C50AH175M:   Margin of error: 2013-2017: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+        C50AH225:    2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+        C50AH225M:   Margin of error: 2018-2022: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+ 
+Table 11: (B79) Median Household Income in Previous Year
+    Time series AA: Median income in previous year: Households
+        B79AA125:    2008-2012: Median income in previous year: Households
+        B79AA125M:   Margin of error: 2008-2012: Median income in previous year: Households
+        B79AA175:    2013-2017: Median income in previous year: Households
+        B79AA175M:   Margin of error: 2013-2017: Median income in previous year: Households
+        B79AA225:    2018-2022: Median income in previous year: Households
+        B79AA225M:   Margin of error: 2018-2022: Median income in previous year: Households
+ 
+Table 12: (CL6) Persons* below Poverty Level in Previous Year
+    Time series AA: Persons: Poverty status is determined ~ Income below poverty level
+        CL6AA125:    2008-2012: Persons: Poverty status is determined ~ Income below poverty level
+        CL6AA125M:   Margin of error: 2008-2012: Persons: Poverty status is determined ~ Income below poverty level
+        CL6AA175:    2013-2017: Persons: Poverty status is determined ~ Income below poverty level
+        CL6AA175M:   Margin of error: 2013-2017: Persons: Poverty status is determined ~ Income below poverty level
+        CL6AA225:    2018-2022: Persons: Poverty status is determined ~ Income below poverty level
+        CL6AA225M:   Margin of error: 2018-2022: Persons: Poverty status is determined ~ Income below poverty level
+ 
+Table 13: (A41) Total Housing Units
+    Time series AA: Housing units: Total
+        A41AA125:    2008-2012: Housing units: Total
+        A41AA125M:   Margin of error: 2008-2012: Housing units: Total
+        A41AA175:    2013-2017: Housing units: Total
+        A41AA175M:   Margin of error: 2013-2017: Housing units: Total
+        A41AA225:    2018-2022: Housing units: Total
+        A41AA225M:   Margin of error: 2018-2022: Housing units: Total
+ 
+Table 14: (A43) Housing Units by Occupancy Status [2]
+    Time series AA: Housing units: Occupied
+        A43AA125:    2008-2012: Housing units: Occupied
+        A43AA125M:   Margin of error: 2008-2012: Housing units: Occupied
+        A43AA175:    2013-2017: Housing units: Occupied
+        A43AA175M:   Margin of error: 2013-2017: Housing units: Occupied
+        A43AA225:    2018-2022: Housing units: Occupied
+        A43AA225M:   Margin of error: 2018-2022: Housing units: Occupied
+    Time series AB: Housing units: Vacant
+        A43AB125:    2008-2012: Housing units: Vacant
+        A43AB125M:   Margin of error: 2008-2012: Housing units: Vacant
+        A43AB175:    2013-2017: Housing units: Vacant
+        A43AB175M:   Margin of error: 2013-2017: Housing units: Vacant
+        A43AB225:    2018-2022: Housing units: Vacant
+        A43AB225M:   Margin of error: 2018-2022: Housing units: Vacant
+ 
+--------------------------------------------------------------------------------
+Geographic Integration Methods
+--------------------------------------------------------------------------------
+ 
+Nominal Integration:
+
+    Nominally integrated tables link geographic units across time according to
+    their names and codes, disregarding any changes in unit boundaries. The
+    identified geographic units match those from each census source, so the
+    spatial definitions and total number of units may vary from one time to
+    another (e.g., a city may annex land, a tract may be split in two, a new
+    county may be created, etc.). The tables include data for a particular
+    geographic unit only at times when the unit's name or code was in use,
+    resulting in truncated time series for some areas.
+    
+    Users should be cautious when interpreting changes in nominally integrated
+    time series because a single unit code may refer to distinctly different
+    areas at different times. If you are uncertain whether any boundaries
+    changed in your areas of interest, we recommend inspecting NHGIS GIS files
+    to confirm. (NHGIS supplies GIS boundary files for all units and years in
+    nominally integrated time series *except* 1970 places and county
+    subdivisions.)
+    
+    Alternatively, for some topics and time periods, NHGIS provides
+    "geographically standardized" time series, which provide data from multiple
+    times for a single census's geographic units (e.g., 2000 and 2010 data for
+    2010 census units). A disadvantage of standardized time series is that, in
+    areas where source units do not nest perfectly within a unit of the standard
+    year (e.g., where a source 2000 unit intersects multiple 2010 units), NHGIS
+    applies interpolation to standardize the data, a process which may
+    occasionally produce substantial errors.
+
+Complete documentation on time series integration methods is available at:
+    https://www.nhgis.org/documentation/time-series
+ 
+--------------------------------------------------------------------------------
+Source Data
+--------------------------------------------------------------------------------
+ 
+Additional documentation on NHGIS data sources is available at:
+    https://www.nhgis.org/documentation/tabular-data
+
+Table 1: (AV0) Total Population
+ 
+    Time series AA: Persons: Total
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B01003. Total Population
+                    Universe: Total population
+                        Variable: [QSP001] Total
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B01003. Total Population
+                    Universe: Total population
+                        Variable: [AHY1001] Total
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B01003. Total Population
+                    Universe: Total population
+                        Variable: [AQNF001] Total
+ 
+ 
+Table 2: (AV1) Persons by Sex [2]
+ 
+    Time series AA: Persons: Male
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B01001. Sex by Age
+                    Universe: Total population
+                        Variable: [QSE002] Male
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B01001. Sex by Age
+                    Universe: Total population
+                        Variable: [AHYQ002] Male
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B01001. Sex by Age
+                    Universe: Total population
+                        Variable: [AQM4002] Male
+ 
+    Time series AB: Persons: Female
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B01001. Sex by Age
+                    Universe: Total population
+                        Variable: [QSE026] Female
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B01001. Sex by Age
+                    Universe: Total population
+                        Variable: [AHYQ026] Female
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B01001. Sex by Age
+                    Universe: Total population
+                        Variable: [AQM4026] Female
+ 
+ 
+Table 3: (D08) Persons by Age [2]: Children and Adults
+ 
+    Time series AA: Persons: Under 18 years
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Tracts & Larger Areas]
+                Source table: B09001. Population Under 18 Years by Age
+                    Universe: Population under 18 years
+                        Variable: [Q6O001] Total
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Tracts & Larger Areas]
+                Source table: B09001. Population Under 18 Years by Age
+                    Universe: Population under 18 years
+                        Variable: [AICP001] Total
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Tracts & Larger Areas]
+                Source table: B09001. Population Under 18 Years by Age
+                    Universe: Population under 18 years
+                        Variable: [AQ2Y001] Total
+ 
+    Time series AB: Persons: 18 years and over
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Tracts & Larger Areas]
+                Source table: B15001. Sex by Age by Educational Attainment for the Population 18 Years and Over
+                    Universe: Population 18 years and over
+                        Variable: [Q8Z001] Total
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Tracts & Larger Areas]
+                Source table: B15001. Sex by Age by Educational Attainment for the Population 18 Years and Over
+                    Universe: Population 18 years and over
+                        Variable: [AIEW001] Total
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Tracts & Larger Areas]
+                Source table: B15001. Sex by Age by Educational Attainment for the Population 18 Years and Over
+                    Universe: Population 18 years and over
+                        Variable: [AQ44001] Total
+ 
+ 
+Table 4: (B18) Persons by Race [5*]
+ 
+    Time series AA: Persons: White (single race)
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [QSQ002] White alone
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AHY2002] White alone
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AQNG002] White alone
+ 
+    Time series AB: Persons: Black or African American (single race)
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [QSQ003] Black or African American alone
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AHY2003] Black or African American alone
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AQNG003] Black or African American alone
+ 
+    Time series AC: Persons: American Indian and Alaska Native (single race)
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [QSQ004] American Indian and Alaska Native alone
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AHY2004] American Indian and Alaska Native alone
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AQNG004] American Indian and Alaska Native alone
+ 
+    Time series AD: Persons: Asian and Pacific Islander and Other Race (single race)
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [QSQ005] Asian alone
+                        Variable: [QSQ006] Native Hawaiian and Other Pacific Islander alone
+                        Variable: [QSQ007] Some other race alone
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AHY2005] Asian alone
+                        Variable: [AHY2006] Native Hawaiian and Other Pacific Islander alone
+                        Variable: [AHY2007] Some other race alone
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AQNG005] Asian alone
+                        Variable: [AQNG006] Native Hawaiian and Other Pacific Islander alone
+                        Variable: [AQNG007] Some Other Race alone
+ 
+    Time series AE: Persons: Two or More Races
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [QSQ008] Two or more races
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AHY2008] Two or more races
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B02001. Race
+                    Universe: Total population
+                        Variable: [AQNG008] Two or More Races
+ 
+ 
+Table 5: (A35) Persons of Hispanic or Latino Origin
+ 
+    Time series AA: Persons: Hispanic or Latino
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Tracts & Larger Areas]
+                Source table: B03001. Hispanic or Latino Origin by Specific Origin
+                    Universe: Total population
+                        Variable: [Q2O003] Hispanic or Latino
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Tracts & Larger Areas]
+                Source table: B03001. Hispanic or Latino Origin by Specific Origin
+                    Universe: Total population
+                        Variable: [AH8Q003] Hispanic or Latino
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Tracts & Larger Areas]
+                Source table: B03001. Hispanic or Latino Origin by Specific Origin
+                    Universe: Total population
+                        Variable: [AQYY003] Hispanic or Latino
+ 
+ 
+Table 6: (AR5) Total Households
+ 
+    Time series AA: Households: Total
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B11001. Household Type (Including Living Alone)
+                    Universe: Households
+                        Variable: [QTM001] Total
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B11001. Household Type (Including Living Alone)
+                    Universe: Households
+                        Variable: [AHZZ001] Total
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B11001. Household Type (Including Living Alone)
+                    Universe: Households
+                        Variable: [AQOD001] Total
+ 
+ 
+Table 7: (BL1) Persons of Marrying Age* by Sex [2] by Marital Status [6]
+ 
+    Time series AA: Persons: Male ~ Never married
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE003] Male: Never married
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q003] Male: Never married
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6003] Male: Never married
+ 
+    Time series AB: Persons: Male ~ Now married
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE004] Male: Now married
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q004] Male: Now married
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6004] Male: Now married
+ 
+    Time series AC: Persons: Male ~ Now married--Not separated
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE005] Male: Now married: Married, spouse present
+                        Variable: [QUE008] Male: Now married: Married, spouse absent: Other
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q005] Male: Now married: Married, spouse present
+                        Variable: [AH0Q008] Male: Now married: Married, spouse absent: Other
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6005] Male: Now married: Married, spouse present
+                        Variable: [AQO6008] Male: Now married: Married, spouse absent: Other
+ 
+    Time series AD: Persons: Male ~ Now married--Separated
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE007] Male: Now married: Married, spouse absent: Separated
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q007] Male: Now married: Married, spouse absent: Separated
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6007] Male: Now married: Married, spouse absent: Separated
+ 
+    Time series AE: Persons: Male ~ Widowed
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE009] Male: Widowed
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q009] Male: Widowed
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6009] Male: Widowed
+ 
+    Time series AF: Persons: Male ~ Divorced
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE010] Male: Divorced
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q010] Male: Divorced
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6010] Male: Divorced
+ 
+    Time series AG: Persons: Female ~ Never married
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE012] Female: Never married
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q012] Female: Never married
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6012] Female: Never married
+ 
+    Time series AH: Persons: Female ~ Now married
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE013] Female: Now married
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q013] Female: Now married
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6013] Female: Now married
+ 
+    Time series AI: Persons: Female ~ Now married--Not separated
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE014] Female: Now married: Married, spouse present
+                        Variable: [QUE017] Female: Now married: Married, spouse absent: Other
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q014] Female: Now married: Married, spouse present
+                        Variable: [AH0Q017] Female: Now married: Married, spouse absent: Other
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6014] Female: Now married: Married, spouse present
+                        Variable: [AQO6017] Female: Now married: Married, spouse absent: Other
+ 
+    Time series AJ: Persons: Female ~ Now married--Separated
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE016] Female: Now married: Married, spouse absent: Separated
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q016] Female: Now married: Married, spouse absent: Separated
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6016] Female: Now married: Married, spouse absent: Separated
+ 
+    Time series AK: Persons: Female ~ Widowed
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE018] Female: Widowed
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q018] Female: Widowed
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6018] Female: Widowed
+ 
+    Time series AL: Persons: Female ~ Divorced
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [QUE019] Female: Divorced
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AH0Q019] Female: Divorced
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                    Universe: Population 15 years and over
+                        Variable: [AQO6019] Female: Divorced
+ 
+ 
+Table 8: (B69) Persons 25 Years and Over by Educational Attainment [3]
+ 
+    Time series AA: Persons: 25 years and over ~ Less than 9th grade
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [QUS002] No schooling completed
+                        Variable: [QUS003] Nursery school
+                        Variable: [QUS004] Kindergarten
+                        Variable: [QUS005] 1st grade
+                        Variable: [QUS006] 2nd grade
+                        Variable: [QUS007] 3rd grade
+                        Variable: [QUS008] 4th grade
+                        Variable: [QUS009] 5th grade
+                        Variable: [QUS010] 6th grade
+                        Variable: [QUS011] 7th grade
+                        Variable: [QUS012] 8th grade
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [AH04002] No schooling completed
+                        Variable: [AH04003] Nursery school
+                        Variable: [AH04004] Kindergarten
+                        Variable: [AH04005] 1st grade
+                        Variable: [AH04006] 2nd grade
+                        Variable: [AH04007] 3rd grade
+                        Variable: [AH04008] 4th grade
+                        Variable: [AH04009] 5th grade
+                        Variable: [AH04010] 6th grade
+                        Variable: [AH04011] 7th grade
+                        Variable: [AH04012] 8th grade
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [AQPK002] No schooling completed
+                        Variable: [AQPK003] Nursery school
+                        Variable: [AQPK004] Kindergarten
+                        Variable: [AQPK005] 1st grade
+                        Variable: [AQPK006] 2nd grade
+                        Variable: [AQPK007] 3rd grade
+                        Variable: [AQPK008] 4th grade
+                        Variable: [AQPK009] 5th grade
+                        Variable: [AQPK010] 6th grade
+                        Variable: [AQPK011] 7th grade
+                        Variable: [AQPK012] 8th grade
+ 
+    Time series AB: Persons: 25 years and over ~ 9th grade to 3 years of college (until 1980) or to some college or associate's degree (since 1990)
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [QUS013] 9th grade
+                        Variable: [QUS014] 10th grade
+                        Variable: [QUS015] 11th grade
+                        Variable: [QUS016] 12th grade, no diploma
+                        Variable: [QUS017] Regular high school diploma
+                        Variable: [QUS018] GED or alternative credential
+                        Variable: [QUS019] Some college, less than 1 year
+                        Variable: [QUS020] Some college, 1 or more years, no degree
+                        Variable: [QUS021] Associate's degree
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [AH04013] 9th grade
+                        Variable: [AH04014] 10th grade
+                        Variable: [AH04015] 11th grade
+                        Variable: [AH04016] 12th grade, no diploma
+                        Variable: [AH04017] Regular high school diploma
+                        Variable: [AH04018] GED or alternative credential
+                        Variable: [AH04019] Some college, less than 1 year
+                        Variable: [AH04020] Some college, 1 or more years, no degree
+                        Variable: [AH04021] Associate's degree
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [AQPK013] 9th grade
+                        Variable: [AQPK014] 10th grade
+                        Variable: [AQPK015] 11th grade
+                        Variable: [AQPK016] 12th grade, no diploma
+                        Variable: [AQPK017] Regular high school diploma
+                        Variable: [AQPK018] GED or alternative credential
+                        Variable: [AQPK019] Some college, less than 1 year
+                        Variable: [AQPK020] Some college, 1 or more years, no degree
+                        Variable: [AQPK021] Associate's degree
+ 
+    Time series AC: Persons: 25 years and over ~ 4 or more years of college (until 1980) or bachelor's degree or higher (since 1990)
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [QUS022] Bachelor's degree
+                        Variable: [QUS023] Master's degree
+                        Variable: [QUS024] Professional school degree
+                        Variable: [QUS025] Doctorate degree
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [AH04022] Bachelor's degree
+                        Variable: [AH04023] Master's degree
+                        Variable: [AH04024] Professional school degree
+                        Variable: [AH04025] Doctorate degree
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                    Universe: Population 25 years and over
+                        Variable: [AQPK022] Bachelor's degree
+                        Variable: [AQPK023] Master's degree
+                        Variable: [AQPK024] Professional school degree
+                        Variable: [AQPK025] Doctorate degree
+ 
+ 
+Table 9: (B84) Persons 16 Years and Over by Labor Force and Employment Status [6]
+ 
+    Time series AA: Persons: 16 years and over ~ In labor force
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [QXS002] In labor force
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AH3P002] In labor force
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AQR8002] In labor force
+ 
+    Time series AB: Persons: 16 years and over ~ In labor force--In Armed Forces
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [QXS006] In labor force: Armed Forces
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AH3P006] In labor force: Armed Forces
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AQR8006] In labor force: Armed Forces
+ 
+    Time series AC: Persons: 16 years and over ~ In labor force--Civilian
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [QXS003] In labor force: Civilian labor force
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AH3P003] In labor force: Civilian labor force
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AQR8003] In labor force: Civilian labor force
+ 
+    Time series AD: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [QXS004] In labor force: Civilian labor force: Employed
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AH3P004] In labor force: Civilian labor force: Employed
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AQR8004] In labor force: Civilian labor force: Employed
+ 
+    Time series AE: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [QXS005] In labor force: Civilian labor force: Unemployed
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AH3P005] In labor force: Civilian labor force: Unemployed
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AQR8005] In labor force: Civilian labor force: Unemployed
+ 
+    Time series AF: Persons: 16 years and over ~ Not in labor force
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [QXS007] Not in labor force
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AH3P007] Not in labor force
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B23025. Employment Status for the Population 16 Years and Over
+                    Universe: Population 16 years and over
+                        Variable: [AQR8007] Not in labor force
+ 
+ 
+Table 10: (C50) Commuters by Travel Time to Work [8]
+ 
+    Time series AA: Persons: Worker ~ 16 years and over ~ Did not work from home ~ Less than 5 minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH002] Less than 5 minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT002] Less than 5 minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7002] Less than 5 minutes
+ 
+    Time series AB: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 5 to 9 minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH003] 5 to 9 minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT003] 5 to 9 minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7003] 5 to 9 minutes
+ 
+    Time series AC: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 10 to 14 minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH004] 10 to 14 minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT004] 10 to 14 minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7004] 10 to 14 minutes
+ 
+    Time series AD: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 15 to 19 minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH005] 15 to 19 minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT005] 15 to 19 minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7005] 15 to 19 minutes
+ 
+    Time series AE: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 20 to 29 minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH006] 20 to 24 minutes
+                        Variable: [QTH007] 25 to 29 minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT006] 20 to 24 minutes
+                        Variable: [AHZT007] 25 to 29 minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7006] 20 to 24 minutes
+                        Variable: [AQN7007] 25 to 29 minutes
+ 
+    Time series AF: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 30 to 44 minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH008] 30 to 34 minutes
+                        Variable: [QTH009] 35 to 39 minutes
+                        Variable: [QTH010] 40 to 44 minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT008] 30 to 34 minutes
+                        Variable: [AHZT009] 35 to 39 minutes
+                        Variable: [AHZT010] 40 to 44 minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7008] 30 to 34 minutes
+                        Variable: [AQN7009] 35 to 39 minutes
+                        Variable: [AQN7010] 40 to 44 minutes
+ 
+    Time series AG: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 45 to 59 minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH011] 45 to 59 minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT011] 45 to 59 minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7011] 45 to 59 minutes
+ 
+    Time series AH: Persons: Worker ~ 16 years and over ~ Did not work from home ~ 60 or more minutes
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [QTH012] 60 to 89 minutes
+                        Variable: [QTH013] 90 or more minutes
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work at home
+                        Variable: [AHZT012] 60 to 89 minutes
+                        Variable: [AHZT013] 90 or more minutes
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B08303. Travel Time to Work
+                    Universe: Workers 16 years and over who did not work from home
+                        Variable: [AQN7012] 60 to 89 minutes
+                        Variable: [AQN7013] 90 or more minutes
+ 
+ 
+Table 11: (B79) Median Household Income in Previous Year
+ 
+    Time series AA: Median income in previous year: Households
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B19013. Median Household Income in the Past 12 Months (in 2012 Inflation-Adjusted Dollars)
+                    Universe: Households
+                        Variable: [QU1001] Median household income in the past 12 months (in 2012 inflation-adjusted dollars)
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B19013. Median Household Income in the Past 12 Months (in 2017 Inflation-Adjusted Dollars)
+                    Universe: Households
+                        Variable: [AH1P001] Median household income in the past 12 months (in 2017 inflation-adjusted dollars)
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B19013. Median Household Income in the Past 12 Months (in 2022 Inflation-Adjusted Dollars)
+                    Universe: Households
+                        Variable: [AQP6001] Median household income in the past 12 months (in 2022 inflation-adjusted dollars)
+ 
+ 
+Table 12: (CL6) Persons* below Poverty Level in Previous Year
+ 
+    Time series AA: Persons: Poverty status is determined ~ Income below poverty level
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Tracts & Larger Areas]
+                Source table: B17001. Poverty Status in the Past 12 Months by Sex by Age
+                    Universe: Population for whom poverty status is determined
+                        Variable: [Q9Q002] Income in the past 12 months below poverty level
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Tracts & Larger Areas]
+                Source table: B17001. Poverty Status in the Past 12 Months by Sex by Age
+                    Universe: Population for whom poverty status is determined
+                        Variable: [AIFO002] Income in the past 12 months below poverty level
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Tracts & Larger Areas]
+                Source table: B17001. Poverty Status in the Past 12 Months by Sex by Age
+                    Universe: Population for whom poverty status is determined
+                        Variable: [AQ5Z002] Income in the past 12 months below poverty level
+ 
+ 
+Table 13: (A41) Total Housing Units
+ 
+    Time series AA: Housing units: Total
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B25001. Housing Units
+                    Universe: Housing units
+                        Variable: [QX6001] Total
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B25001. Housing Units
+                    Universe: Housing units
+                        Variable: [AH35001] Total
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B25001. Housing Units
+                    Universe: Housing units
+                        Variable: [AQSO001] Total
+ 
+ 
+Table 14: (A43) Housing Units by Occupancy Status [2]
+ 
+    Time series AA: Housing units: Occupied
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B25002. Occupancy Status
+                    Universe: Housing units
+                        Variable: [QX7002] Occupied
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B25002. Occupancy Status
+                    Universe: Housing units
+                        Variable: [AH36002] Occupied
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B25002. Occupancy Status
+                    Universe: Housing units
+                        Variable: [AQSP002] Occupied
+ 
+    Time series AB: Housing units: Vacant
+        Year: 2008-2012
+            Source dataset: 2012 American Community Survey: 5-Year Data [2008-2012, Block Groups & Larger Areas]
+                Source table: B25002. Occupancy Status
+                    Universe: Housing units
+                        Variable: [QX7003] Vacant
+        Year: 2013-2017
+            Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+                Source table: B25002. Occupancy Status
+                    Universe: Housing units
+                        Variable: [AH36003] Vacant
+        Year: 2018-2022
+            Source dataset: 2022 American Community Survey: 5-Year Data [2018-2022, Block Groups & Larger Areas]
+                Source table: B25002. Occupancy Status
+                    Universe: Housing units
+                        Variable: [AQSP003] Vacant
+ 
+--------------------------------------------------------------------------------
+Citation and Use of NHGIS Data
+--------------------------------------------------------------------------------
+ 
+All persons are granted a limited license to use this documentation and the
+accompanying data, subject to the following conditions:
+
+* REDISTRIBUTION: You will not redistribute the data without permission.
+
+  You may publish a subset of the data to meet journal requirements for accessing 
+  data related to a particular publication. Contact us for permission for any other 
+  redistribution; we will consider requests for free and commercial redistribution.
+
+* CITATION: You will cite NHGIS appropriately.
+
+    * Publications and research reports employing NHGIS data (either tabular or GIS) 
+      should include the following citation:
+
+        Steven Manson, Jonathan Schroeder, David Van Riper, Katherine Knowles, Tracy Kugler, Finn Roberts, and Steven Ruggles.
+        IPUMS National Historical Geographic Information System: Version 18.0 
+        [dataset]. Minneapolis, MN: IPUMS. 2023.
+        http://doi.org/10.18128/D050.V18.0
+
+    * For policy briefs, online resources, or articles in the popular press, we 
+      recommend that you cite the use of NHGIS data as follows:
+
+        IPUMS NHGIS, University of Minnesota, www.nhgis.org.
+
+These terms of use are a legally binding agreement. You can use the data only in 
+accordance with these terms, and any other use is a violation of the agreement. 
+Violations may result in revocation of the agreement and prohibition from using other 
+IPUMS data. If IPUMS or our partners are harmed from your violation, you are 
+responsible for all damages, including reasonable attorney's fees and expenses.
+        
+In addition, we request that users send us a copy of any publications, research
+reports, or educational material making use of the data or documentation.
+
+Send electronic material to: nhgis@umn.edu
+
+Printed matter should be sent to:
+
+    IPUMS NHGIS
+    Institute for Social Research and Data Innovation
+    University of Minnesota
+    50 Willey Hall
+    225 19th Ave S
+    Minneapolis, MN 55455
