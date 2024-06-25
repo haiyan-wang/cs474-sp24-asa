@@ -1,4 +1,4 @@
-Station ID,Line,Stop Name,Latitude,Longitude,tract_id
+Station ID,Line,Stop Name,lat,lon,tract_id
 1,Astoria,Astoria-Ditmars Blvd,40.775036,-73.912034,1400000US36081011500
 2,Astoria,Astoria Blvd,40.770258,-73.917843,1400000US36081012500
 3,Astoria,30 Av,40.766779,-73.921479,1400000US36081006300
