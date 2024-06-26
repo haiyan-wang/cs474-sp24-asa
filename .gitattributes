@@ -21,3 +21,9 @@
 /Census_and_GSS/Second_census/nhgis0004_ts_nominal_tract.csv filter=lfs diff=lfs merge=lfs -text
 /Census_and_GSS/Second_census/nhgis0005_ts_nominal_tract.csv filter=lfs diff=lfs merge=lfs -text
 /Census_and_GSS/national_level_variables.csv filter=lfs diff=lfs merge=lfs -text
+/Seattle/raw_data/crime/Seattle_Police_Crime_Data_2008-present.csv filter=lfs diff=lfs merge=lfs -text
+/Seattle/raw_data/features/Seattle_Code_Complaints_and_Violations.csv filter=lfs diff=lfs merge=lfs -text
+/Seattle/raw_data/features/Seattle_Customer_Service_Public_Requests.csv filter=lfs diff=lfs merge=lfs -text
+/Seattle/raw_data/geographies/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a0000000e.gdbtable filter=lfs diff=lfs merge=lfs -text
+/Seattle/raw_data/geographies/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a0000000f.gdbtable filter=lfs diff=lfs merge=lfs -text
+/Seattle/raw_data/geographies/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a00000012.gdbtable filter=lfs diff=lfs merge=lfs -text
