@@ -27,3 +27,4 @@
 /Seattle/raw_data/geographies/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a0000000e.gdbtable filter=lfs diff=lfs merge=lfs -text
 /Seattle/raw_data/geographies/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a0000000f.gdbtable filter=lfs diff=lfs merge=lfs -text
 /Seattle/raw_data/geographies/Seattle_Cadastral_GIS_Data_LegalSubdivisions.gdb/a00000012.gdbtable filter=lfs diff=lfs merge=lfs -text
+/Chicago/raw_data/infrastructure/BuildingFootprints.geojson filter=lfs diff=lfs merge=lfs -text
