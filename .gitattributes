@@ -30,3 +30,5 @@
 /Chicago/raw_data/infrastructure/BuildingFootprints.geojson filter=lfs diff=lfs merge=lfs -text
 /Chicago/raw_data/targets/Chicago_Crime_Data_2001_pres.csv filter=lfs diff=lfs merge=lfs -text
 /Chicago/processed_data/targets/Chicago_Violent_Crime_Preprocessed.geojson filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/Energy_and_Water_Data_Disclosure_for_Local_Law_84_2021__Data_for_Calendar_Year_2020__20240701.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/building.csv filter=lfs diff=lfs merge=lfs -text
