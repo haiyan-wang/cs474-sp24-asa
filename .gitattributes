@@ -32,3 +32,5 @@
 /Chicago/processed_data/targets/Chicago_Violent_Crime_Preprocessed.geojson filter=lfs diff=lfs merge=lfs -text
 /New[[:space:]]York[[:space:]]City/raw_data/features/Energy_and_Water_Data_Disclosure_for_Local_Law_84_2021__Data_for_Calendar_Year_2020__20240701.csv filter=lfs diff=lfs merge=lfs -text
 /New[[:space:]]York[[:space:]]City/raw_data/features/building.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/NYC_restaurant_inspections.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/geographies/NYC_Building_Footprints.geojson filter=lfs diff=lfs merge=lfs -text
