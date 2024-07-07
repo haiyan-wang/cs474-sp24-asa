@@ -59,8 +59,8 @@ class utils:
             axs[r][c].set_title(f'{thresholder_obj.feature}: {year}, Cluster {cluster}')
             axs[r][c].scatter(thresholds*EARTH_RADIUS, feature_arr[cluster], c = 'blue', label = 'Treatment')
             axs[r][c].scatter(thresholds*EARTH_RADIUS, control_arr[cluster], c = 'red', label = 'Control')
-            axs[r][c].set_xlabel('Radius')
-            axs[r][c].set_ylabel('Crime Density')
+            axs[r][c].set_xlabel('Radius (m)')
+            axs[r][c].set_ylabel('Daily Crime Density (count / km^2)')
 
             if c == 0:
                 c += 1
@@ -76,6 +76,8 @@ class utils:
         Return tract label of single point, given as (lat, lon) coordinate pair
             - Important that shapefile columns are labeled correctly: 'tract_id' and 'geometry'
             - Make sure to specify if point is given in degrees or radians - it must be converted to degrees before calling sjoin
+
+        Originally used for crime rate calculations, no longer called 
         '''
 
         if radians:
@@ -135,11 +137,6 @@ class thresholder:
             2012: self._crime_nn_12,
             2017: self._crime_nn_17,
             2022: self._crime_nn_22
-        }
-        self._year_crime_data_key = {
-            2012: self._crime12_tractlevel,
-            2017: self._crime17_tractlevel,
-            2022: self._crime22_tractlevel
         }
         self._year_cluster_key = {
             2012: 'cluster_2012',
@@ -212,11 +209,14 @@ class thresholder:
         
         # Feature
         self._feature_df = pd.read_csv(self._data_path + f'features/{self._feature_filenames[feature]}')
+        self._feature_df.dropna(inplace = True)
         self._feature_df['lat'] = utils.deg_to_rad(self._feature_df['lat'])
         self._feature_df['lon'] = utils.deg_to_rad(self._feature_df['lon'])
+        if 'date' not in self._feature_df.columns:
+            self._feature_df['date'] = pd.Timestamp(year = 2006, month = 1, day = 1) # If dates are not given in the dataset, just assume every feature has been there since 2007
 
         # Crime
-        self._crime_df = pd.read_csv(self._data_path + 'crime/nypd_complaints.csv', usecols = ['id', 'date', 'lat', 'lon', 'tract_id'])
+        self._crime_df = pd.read_csv(self._data_path + 'crime/nypd_complaints.csv', usecols = ['date', 'lat', 'lon', 'tract_id'])
         self._crime_df['date'] = pd.to_datetime(self._crime_df['date'], format = '%m/%d/%Y')
         self._crime_df['lat'] = utils.deg_to_rad(self._crime_df['lat'])
         self._crime_df['lon'] = utils.deg_to_rad(self._crime_df['lon'])
@@ -251,14 +251,6 @@ class thresholder:
         self._tracts_20 = self._tracts_20.merge(self._clusters22, how = 'left', on = 'tract_id')
         self._tracts_20.rename({'dbscan': 'cluster_2022'}, axis = 1, inplace = True)
         # self._tracts_20.dropna(inplace = True)
-
-        # Crime data pregrouped by census tract for crime rate calculations
-        self._crime12_tractlevel = pd.read_csv(self._data_path + 'crime/crime12_tractlevel.csv')
-        self._crime17_tractlevel = pd.read_csv(self._data_path + 'crime/crime17_tractlevel.csv')
-        self._crime22_tractlevel = pd.read_csv(self._data_path + 'crime/crime22_tractlevel.csv')
-        self._crime12_tractlevel = self._crime12_tractlevel.merge(self._tracts_20.drop(['geometry', 'centroid'], axis = 1), how = 'left', on = 'tract_id')
-        self._crime17_tractlevel = self._crime17_tractlevel.merge(self._tracts_20.drop(['geometry', 'centroid'], axis = 1), how = 'left', on = 'tract_id')
-        self._crime22_tractlevel = self._crime22_tractlevel.merge(self._tracts_20.drop(['geometry', 'centroid'], axis = 1), how = 'left', on = 'tract_id')
 
     def _initialize_models(self):
         '''
@@ -357,12 +349,16 @@ class sparse_thresholder(thresholder):
         res = pd.DataFrame()
 
         for r in radii:
-            area = math.pi * (r*EARTH_RADIUS)**2
-            _, idxs = crime_nn.radius_neighbors(X = coords, radius = r)
+            area = math.pi * (r*EARTH_RADIUS)**2 / 1e6
+            _, idxs = crime_nn.radius_neighbors(X = coords[['lat', 'lon']], radius = r)
 
             crime_densities = []
-            for nn_list in idxs:
-                crime_densities.append(len(nn_list) / area)
+            for i, nn_list in enumerate(idxs):
+                # date_mask = (self._crime_df['date'] >= coords.at[i, 'date']) & (self._crime_df['date'] <= pd.Timestamp(year = year, month = 12, day = 31))
+                # n_crimes = self._crime_df.iloc[nn_list][date_mask].shape[0]
+                # n_days = pd.Timestamp(year = year, month = 12, day = 31) - coords.iloc[i]['date']
+                # crime_densities.append(n_crimes / (area*n_days.days)) 
+                crime_densities.append(len(nn_list)/area)
             
             res[f'{r*EARTH_RADIUS}m'] = crime_densities
 
@@ -389,6 +385,7 @@ class sparse_thresholder(thresholder):
         sampled_points = pd.DataFrame() # Aggregated dataframe of randomly sampled points from each control tract
         for point in centroids: 
             sampled_points = pd.concat(objs = [sampled_points, self._random_sample(n_samples = n_samples, center = point, radius = control_sample_radius)], ignore_index = True)
+        sampled_points['date'] = pd.Timestamp(year = year, month = 1, day = 1)
 
         res = self._intervaled_crime_density(year = year, radii = radii, coords = sampled_points)
 
@@ -428,9 +425,20 @@ class dense_thresholder(thresholder):
 
     def __init__(self, feature, threshold_start, threshold_step, n_thresholds, control_sample_radius, n_control_samples):
         super().__init__(feature, threshold_start, threshold_step, n_thresholds, control_sample_radius, n_control_samples)
-        self._set_radii_params()
+        self._set_radii_params(self._feature_df[['lat', 'lon']])
+
+    def set_control_tracts(self, tracts):
+        '''
+        Control tracts need to manually specified - set with call to this function 
+        '''
+
+        self.control_tracts = tracts
         
     def _initialize_models(self):
+        '''
+        Initialize models - call to parent class and additional nearest neighbors object to compute radii
+        '''
+
         super()._initialize_models()
         self._feature_nn = NearestNeighbors(metric = 'haversine').fit(X = self._feature_df[['lat', 'lon']])
 
@@ -439,9 +447,10 @@ class dense_thresholder(thresholder):
         Get distance to nearest other feature
         '''
 
-        self._dists, _ = self._feature_nn.kneighbors(X = feature_coords, n_neighbors = 2, return_distance = True) # n = 2 because we're fitting and finding kneighbors on the same set of points (nearest neighbor is itself)
-        self._dists = np.asarray(self._dists[:,1]) / 2 # Halve distance to nearest neighbor to make overlapping thresholds impossible
-        self._max_threshold = (self._dists - self.threshold_start) // self.threshold_step + 1 # Get maximum threshold before region overlaps another feature's region
+        dists, _ = self._feature_nn.kneighbors(X = feature_coords, n_neighbors = 2, return_distance = True) # n = 2 because we're fitting and finding kneighbors on the same set of points (nearest neighbor is itself)
+        dists = np.asarray(dists[:,1]) * EARTH_RADIUS / 2 # Halve distance to nearest neighbor to make overlapping thresholds impossible
+        max_threshold = (dists - self.threshold_start) // self.threshold_step + 1 # Get maximum threshold before region overlaps another feature's region
+        self._feature_df['max_threshold'] = max_threshold
         
     def _intervaled_crime_density(self, year, radii, coords):
         '''
@@ -454,59 +463,110 @@ class dense_thresholder(thresholder):
 
         res = pd.DataFrame()
 
-        threshold_idx = 0
-        for r in radii:
-            threshold_idx += 1
-            threshold_mask = coords[self._max_threshold >= threshold_idx] # Get all features whose regions contain threshold
+        if 'max_threshold' in coords.columns:
+            threshold_idx = 0
+            for r in radii:
+                threshold_idx += 1
+                threshold_mask = coords['max_threshold'] >= threshold_idx # Get all features whose regions contain threshold
 
-            area = math.pi * (r*EARTH_RADIUS)**2
-            _, idxs = crime_nn.radius_neighbors(X = coords[threshold_mask], radius = r)
+                area = math.pi * (r*EARTH_RADIUS)**2 / 1e6
+                _, idxs = crime_nn.radius_neighbors(X = coords[threshold_mask][['lat', 'lon']], radius = r)
 
-            densities = []
-            for nn_list in idxs:
-                densities.append(len(nn_list) / area)
+                crimes = []
+                for i, nn_list in enumerate(idxs):
+                    # date_mask = (self._crime_df['date'] >= coords.iloc[i]['date']) & (self._crime_df['date'] <= pd.Timestamp(year = year, month = 12, day = 31))
+                    # n_crimes = self._crime_df.iloc[nn_list][date_mask].shape[0]
+                    # n_days = pd.Timestamp(year = year, month = 12, day = 31) - coords.iloc[i]['date']
+                    # crimes.append(n_crimes / (area*n_days.days))
+                    crimes.append(len(nn_list)/area)
 
-            crime_densities = [np.nan for i in range(coords.shape[0])]
-            crime_densities = np.asarray(crime_densities)
-            crime_densities[threshold_mask] = densities
-            
-            res[f'{r*EARTH_RADIUS}m'] = crime_densities
+                crime_densities = [np.nan for i in range(coords.shape[0])]
+                crime_densities = np.asarray(crime_densities)
+                crime_densities[threshold_mask] = crimes
+                
+                res[f'{r*EARTH_RADIUS}m'] = crime_densities
+        
+        else:
+            print('control')
+            for r in radii:
+                area = math.pi * (r*EARTH_RADIUS)**2 / 1e6
+                _, idxs = crime_nn.radius_neighbors(X = coords[['lat', 'lon']], radius = r)
+
+                crime_densities = []
+                for i, nn_list in enumerate(idxs):
+                    # date_mask = (self._crime_df['date'] >= coords.at[i, 'date']) & (self._crime_df['date'] <= pd.Timestamp(year = year, month = 12, day = 31))
+                    # n_crimes = self._crime_df.iloc[nn_list][date_mask].shape[0]
+                    # n_days = pd.Timestamp(year = year, month = 12, day = 31) - coords.iloc[i]['date']
+                    # crime_densities.append(n_crimes / (area*n_days.days)) 
+                    crime_densities.append(len(nn_list)/area)
+                
+                res[f'{r*EARTH_RADIUS}m'] = crime_densities
 
         return res.mean()
     
-    def _control_treatment(self, year, cluster, radii, control_sample_radius, n_samples, cluster_density):
+    def _feature_treatment(self, year, cluster, radii):
+        '''
+        TREATMENT
+            
+        Run intervaled_crime_density on feature locations for a set cluster
+        '''
+        
+        cluster_col = self._year_cluster_key[year]
+        cluster_mask = (self._feature_df[cluster_col] == cluster) # Select features in cluster
+        df = self._feature_df[cluster_mask][['date', 'lat', 'lon', 'max_threshold']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
+
+        res = self._intervaled_crime_density(year = year, radii = radii, coords = df)
+
+        return res
+    
+    def _control_treatment(self, year, cluster, radii, control_sample_radius, n_samples):
         '''
         CONTROL 
 
-        Run intervaled_crime_density on n_samples randomly selected points from tracts without feature
-            - Points selected randomly from a region within 200m of tract centroid
+        Run intervaled_crime_density on n_samples randomly selected points from control tracts
+            - Points selected randomly from a region within [control_sample_radius] of tract centroid
+            - NOTE: Unlike in sparse thresholding, control_tracts must be manually specified
         '''
         
         cluster_col = self._year_cluster_key[year]
         cluster_mask = (self._tracts_20[cluster_col] == cluster) # Select tracts in cluster
-        cluster_tracts = set(self._tracts_20[cluster_mask]['tract_id'])
-        feature_tracts = set(self._feature_df[self._feature_df[cluster_col] == cluster]['tract_id']) # Tracts in cluster containing feature
-        control_tracts = cluster_tracts.difference(feature_tracts)
 
-        control_mask = (self._tracts_20['tract_id'].isin(control_tracts)) # Select tracts without feature
-
+        control_mask = (self._tracts_20['tract_id'].isin(self.control_tracts)) # Select tracts without feature
         centroids = list(self._tracts_20[cluster_mask & control_mask]['centroid']) # Centroids of untreated tracts in cluster
 
         sampled_points = pd.DataFrame() # Aggregated dataframe of randomly sampled points from each control tract
         for point in centroids: 
             sampled_points = pd.concat(objs = [sampled_points, self._random_sample(n_samples = n_samples, center = point, radius = control_sample_radius)], ignore_index = True)
+        sampled_points['date'] = pd.Timestamp(year = year, month = 1, day = 1)
 
         res = self._intervaled_crime_density(year = year, radii = radii, coords = sampled_points)
 
         return res
     
+    def calculate(self):
+        '''
+        Wrapper function containing entire process, returns treatment and control results
+        '''
+        
+        self.thresholds = self._get_radii(
+            start = self.threshold_start, 
+            stepsize = self.threshold_step, 
+            n_thresholds = self.n_thresholds)
+        
+        treatment_res = self._feature_treatment(
+            year = self.year, 
+            cluster = self.cluster, 
+            radii = self.thresholds)
+        
+        control_res = self._control_treatment(
+            year = self.year, 
+            cluster = self.cluster, 
+            radii = self.thresholds, 
+            control_sample_radius = self.control_sample_radius, 
+            n_samples = self.n_control_samples)
+
+        return treatment_res, control_res
     
-    
-
-
-
-    
-
 '''
 # Calculate average crime rate across treatment and control tracts
 
