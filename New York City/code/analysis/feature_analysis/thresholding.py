@@ -147,6 +147,17 @@ class thresholder:
             2022: 'cluster_2022'
         }
 
+        # Masks for 5Y survey periods 
+        self._mask12 = (self._crime_df['date'] >= pd.Timestamp(2008, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2013, 1, 1))
+        self._mask17 = (self._crime_df['date'] >= pd.Timestamp(2013, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2018, 1, 1))
+        self._mask22 = (self._crime_df['date'] >= pd.Timestamp(2018, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2023, 1, 1))
+        self._year_mask_key = {
+            2012: self._mask12,
+            2017: self._mask17,
+            2022: self._mask22
+        }
+
+
         # Thresholding parameters
         self.feature = feature 
         self.year = None # set later in set_data_params()
@@ -254,14 +265,9 @@ class thresholder:
         Fit nearest neighbor models for radius thresholding
         '''
 
-        # Mask for 5Y survey periods 
-        mask12 = (self._crime_df['date'] >= pd.Timestamp(2008, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2013, 1, 1))
-        mask17 = (self._crime_df['date'] >= pd.Timestamp(2013, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2018, 1, 1))
-        mask22 = (self._crime_df['date'] >= pd.Timestamp(2018, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2023, 1, 1))
-
-        self._crime_nn_12 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[mask12][['lat', 'lon']])
-        self._crime_nn_17 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[mask17][['lat', 'lon']])
-        self._crime_nn_22 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[mask22][['lat', 'lon']])
+        self._crime_nn_12 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._mask12][['lat', 'lon']])
+        self._crime_nn_17 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._mask17][['lat', 'lon']])
+        self._crime_nn_22 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._mask22][['lat', 'lon']])
     
     '''
         1. Group features by cluster id
@@ -288,7 +294,12 @@ class thresholder:
         
         cluster_col = self._year_cluster_key[year]
         cluster_mask = (self._feature_df[cluster_col] == cluster) # Select features in cluster
-        df = self._feature_df[cluster_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
+
+        if 'date' in self._feature_df.columns:
+            date_mask = self._year_mask_key[self.year]
+            df = self._feature_df[cluster_mask & date_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster and specific time period
+        else:
+            df = self._feature_df[cluster_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
 
         res = self._intervaled_crime_density(year = year, radii = radii, coords = df)
 
