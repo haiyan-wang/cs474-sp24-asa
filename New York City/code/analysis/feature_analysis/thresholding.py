@@ -121,6 +121,8 @@ class thresholder:
             'affordable_housing': 'nyc_affordable_housing.csv',
             'bus_stops': 'nyc_bus_stops.csv',
             'libraries': 'nyc_libraries.csv',
+            'liquor_stores': 'nyc_liquor_licenses.csv',
+            'public_schools': 'nyc_public_schools.csv',
             'subway_stations': 'nyc_subway_stations.csv'
         }
 
@@ -286,7 +288,7 @@ class thresholder:
         
         cluster_col = self._year_cluster_key[year]
         cluster_mask = (self._feature_df[cluster_col] == cluster) # Select features in cluster
-        df = self._feature_df[cluster_mask][['lat', 'lon', 'tract_id']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
+        df = self._feature_df[cluster_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
 
         res = self._intervaled_crime_density(year = year, radii = radii, coords = df)
 
@@ -330,8 +332,8 @@ class sparse_thresholder(thresholder):
         5. Repeat for each year
     '''
 
-    def __init__(self, **kwargs):
-        super().__init__(kwargs)
+    def __init__(self, feature, threshold_start, threshold_step, n_thresholds, control_sample_radius, n_control_samples):
+        super().__init__(feature, threshold_start, threshold_step, n_thresholds, control_sample_radius, n_control_samples)
 
     def _intervaled_crime_density(self, year, radii, coords):
         '''
@@ -339,7 +341,7 @@ class sparse_thresholder(thresholder):
             - coords should be a dataframe of shape (n points, 2) where each row is a (lat, lon) coordinate
         '''
 
-        crime_nn = self._year_crime_key[year]
+        crime_nn = self._year_crime_nn_key[year]
 
         res = pd.DataFrame()
 
@@ -437,7 +439,7 @@ class dense_thresholder(thresholder):
             - Overwrites parent method but only implements some extra checks for regions of dense features
         '''
 
-        crime_nn = self._year_crime_key[year]
+        crime_nn = self._year_crime_nn_key[year]
 
         res = pd.DataFrame()
 
