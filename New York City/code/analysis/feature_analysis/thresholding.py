@@ -68,6 +68,8 @@ class utils:
                 c = 0
                 r += 1
 
+        handles, labels = axs[0][0].get_legend_handles_labels()
+        fig.legend(handles, labels)
         return fig
     
     @staticmethod
@@ -217,8 +219,7 @@ class thresholder:
         self._feature_df.dropna(inplace = True)
         self._feature_df['lat'] = utils.deg_to_rad(self._feature_df['lat'])
         self._feature_df['lon'] = utils.deg_to_rad(self._feature_df['lon'])
-        if 'date' not in self._feature_df.columns:
-            self._feature_df['date'] = pd.Timestamp(year = 2006, month = 1, day = 1) # If dates are not given in the dataset, just assume every feature has been there since 2007
+        self._feature_df['date'] = pd.to_datetime(self._feature_df['date'], format = '%Y-%m-%d')
 
         # Crime
         self._crime_df = pd.read_csv(self._data_path + 'crime/nypd_complaints.csv', usecols = ['date', 'lat', 'lon', 'tract_id'])
