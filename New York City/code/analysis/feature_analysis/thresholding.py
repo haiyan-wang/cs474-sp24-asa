@@ -128,8 +128,24 @@ class thresholder:
             'subway_stations': 'nyc_subway_stations.csv'
         }
 
-        # Data/models
+        # Data
         self._initialize_data(feature)
+
+        # Masks for 5Y survey periods (crime is masked to exact period, feature is masked by all features existing during or before period)
+        self._crime_mask12 = (self._crime_df['date'] >= pd.Timestamp(2008, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2013, 1, 1))
+        self._crime_mask17 = (self._crime_df['date'] >= pd.Timestamp(2013, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2018, 1, 1))
+        self._crime_mask22 = (self._crime_df['date'] >= pd.Timestamp(2018, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2023, 1, 1))
+        
+        self._feature_mask12 = self._feature_df['date'] < pd.Timestamp(2013, 1, 1)
+        self._feature_mask17 = self._feature_df['date'] < pd.Timestamp(2018, 1, 1)
+        self._feature_mask22 = self._feature_df['date'] < pd.Timestamp(2023, 1, 1)
+        self._feature_year_mask_key = {
+            2012: self._feature_mask12,
+            2017: self._feature_mask17,
+            2022: self._feature_mask22
+        }
+
+        # Models
         self._initialize_models()
 
         # Keys
@@ -143,17 +159,6 @@ class thresholder:
             2017: 'cluster_2017',
             2022: 'cluster_2022'
         }
-
-        # Masks for 5Y survey periods 
-        self._mask12 = (self._crime_df['date'] >= pd.Timestamp(2008, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2013, 1, 1))
-        self._mask17 = (self._crime_df['date'] >= pd.Timestamp(2013, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2018, 1, 1))
-        self._mask22 = (self._crime_df['date'] >= pd.Timestamp(2018, 1, 1)) & (self._crime_df['date'] < pd.Timestamp(2023, 1, 1))
-        self._year_mask_key = {
-            2012: self._mask12,
-            2017: self._mask17,
-            2022: self._mask22
-        }
-
 
         # Thresholding parameters
         self.feature = feature 
@@ -257,9 +262,9 @@ class thresholder:
         Fit nearest neighbor models for radius thresholding
         '''
 
-        self._crime_nn_12 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._mask12][['lat', 'lon']])
-        self._crime_nn_17 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._mask17][['lat', 'lon']])
-        self._crime_nn_22 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._mask22][['lat', 'lon']])
+        self._crime_nn_12 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._crime_mask12][['lat', 'lon']])
+        self._crime_nn_17 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._crime_mask17][['lat', 'lon']])
+        self._crime_nn_22 = NearestNeighbors(metric = 'haversine').fit(X = self._crime_df[self._crime_mask22][['lat', 'lon']])
     
     '''
         1. Group features by cluster id
@@ -286,13 +291,9 @@ class thresholder:
         
         cluster_col = self._year_cluster_key[year]
         cluster_mask = (self._feature_df[cluster_col] == cluster) # Select features in cluster
+        date_mask = self._feature_year_mask_key[self.year]
 
-        if 'date' in self._feature_df.columns:
-            date_mask = self._year_mask_key[self.year]
-            df = self._feature_df[cluster_mask & date_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster and specific time period
-        else:
-            df = self._feature_df[cluster_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
-
+        df = self._feature_df[cluster_mask & date_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster and specific time period
         res = self._intervaled_crime_density(year = year, radii = radii, coords = df)
 
         return res
@@ -318,6 +319,30 @@ class thresholder:
         random_coords['lon'] = r*np.cos(theta) + origin_lon
 
         return random_coords
+    
+    def calculate(self):
+        '''
+        Wrapper function containing entire process, returns treatment and control results
+        '''
+        
+        self.thresholds = self._get_radii(
+            start = self.threshold_start, 
+            stepsize = self.threshold_step, 
+            n_thresholds = self.n_thresholds)
+        
+        treatment_res = self._feature_treatment(
+            year = self.year, 
+            cluster = self.cluster, 
+            radii = self.thresholds)
+        
+        control_res = self._control_treatment(
+            year = self.year, 
+            cluster = self.cluster, 
+            radii = self.thresholds, 
+            control_sample_radius = self.control_sample_radius, 
+            n_samples = self.n_control_samples)
+
+        return treatment_res, control_res
 
 
 
@@ -390,30 +415,6 @@ class sparse_thresholder(thresholder):
         res = self._intervaled_crime_density(year = year, radii = radii, coords = sampled_points)
 
         return res
-    
-    def calculate(self):
-        '''
-        Wrapper function containing entire process, returns treatment and control results
-        '''
-        
-        self.thresholds = self._get_radii(
-            start = self.threshold_start, 
-            stepsize = self.threshold_step, 
-            n_thresholds = self.n_thresholds)
-        
-        treatment_res = self._feature_treatment(
-            year = self.year, 
-            cluster = self.cluster, 
-            radii = self.thresholds)
-        
-        control_res = self._control_treatment(
-            year = self.year, 
-            cluster = self.cluster, 
-            radii = self.thresholds, 
-            control_sample_radius = self.control_sample_radius, 
-            n_samples = self.n_control_samples)
-
-        return treatment_res, control_res
 
 
 
@@ -542,30 +543,6 @@ class dense_thresholder(thresholder):
         res = self._intervaled_crime_density(year = year, radii = radii, coords = sampled_points)
 
         return res
-    
-    def calculate(self):
-        '''
-        Wrapper function containing entire process, returns treatment and control results
-        '''
-        
-        self.thresholds = self._get_radii(
-            start = self.threshold_start, 
-            stepsize = self.threshold_step, 
-            n_thresholds = self.n_thresholds)
-        
-        treatment_res = self._feature_treatment(
-            year = self.year, 
-            cluster = self.cluster, 
-            radii = self.thresholds)
-        
-        control_res = self._control_treatment(
-            year = self.year, 
-            cluster = self.cluster, 
-            radii = self.thresholds, 
-            control_sample_radius = self.control_sample_radius, 
-            n_samples = self.n_control_samples)
-
-        return treatment_res, control_res
     
 '''
 # Calculate average crime rate across treatment and control tracts
