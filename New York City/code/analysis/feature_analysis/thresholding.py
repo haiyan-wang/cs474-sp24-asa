@@ -125,7 +125,7 @@ class thresholder:
             'affordable_housing': 'nyc_affordable_housing.csv',
             'bus_stops': 'nyc_bus_stops.csv',
             'libraries': 'nyc_libraries.csv',
-            'liquor_stores': 'nyc_liquor_licenses.csv',
+            'liquor_stores': 'nyc_active_liquor_licenses.csv',
             'public_schools': 'nyc_public_schools.csv',
             'subway_stations': 'nyc_subway_stations.csv'
         }
@@ -427,48 +427,43 @@ class dense_thresholder(thresholder):
 
     def __init__(self, feature, threshold_start, threshold_step, n_thresholds, control_sample_radius, n_control_samples):
         super().__init__(feature, threshold_start, threshold_step, n_thresholds, control_sample_radius, n_control_samples)
-        self._set_radii_params(self._feature_df[['lat', 'lon']])
 
     def set_control_tracts(self, tracts):
         '''
         Control tracts need to manually specified - set with call to this function 
+            - tracts should have 3 columns - tract_id, year, and cluster
         '''
 
         self.control_tracts = tracts
-        
-    def _initialize_models(self):
-        '''
-        Initialize models - call to parent class and additional nearest neighbors object to compute radii
-        '''
 
-        super()._initialize_models()
-        self._feature_nn = NearestNeighbors(metric = 'haversine').fit(X = self._feature_df[['lat', 'lon']])
-
-    def _set_radii_params(self, feature_coords):
+    def _set_radii_params(self):
         '''
         Get distance to nearest other feature
         '''
 
-        dists, _ = self._feature_nn.kneighbors(X = feature_coords, n_neighbors = 2, return_distance = True) # n = 2 because we're fitting and finding kneighbors on the same set of points (nearest neighbor is itself)
-        dists = np.asarray(dists[:,1]) * EARTH_RADIUS / 2 # Halve distance to nearest neighbor to make overlapping thresholds impossible
-        max_threshold = (dists - self.threshold_start) // self.threshold_step + 1 # Get maximum threshold before region overlaps another feature's region
+        date_mask = self._feature_year_mask_key[self.year]
+        self._feature_nn = NearestNeighbors(metric = 'haversine').fit(X = self._feature_df[date_mask][['lat', 'lon']])
+
+        dists, _ = self._feature_nn.kneighbors(n_neighbors = 1, return_distance = True) # n = 2 because we're fitting and finding kneighbors on the same set of points (nearest neighbor is itself)
+        dists *= EARTH_RADIUS / 2 # Halve distance to nearest neighbor
+        print(min(dists), max(dists))
+        max_threshold = (dists - self.threshold_start) // self.threshold_step # Get maximum number of thresholds before region overlaps another feature's region
         self._feature_df['max_threshold'] = max_threshold
+        print(max_threshold)
         
-    def _intervaled_crime_density(self, year, radii, coords):
+    def _intervaled_crime_density(self, year, radii, coords, control):
         '''
         Get crime density at fixed radii centered at coords 
             - coords should be a dataframe of shape (n points, 2) where each row is a (lat, lon) coordinate
-            - Overwrites parent method but only implements some extra checks for regions of dense features
         '''
 
         crime_nn = self._year_crime_nn_key[year]
 
         res = pd.DataFrame()
 
-        if 'max_threshold' in coords.columns:
-            threshold_idx = 0
-            for r in radii:
-                threshold_idx += 1
+        if not control:
+            self._set_radii_params()
+            for threshold_idx, r in enumerate(radii):
                 threshold_mask = coords['max_threshold'] >= threshold_idx # Get all features whose regions contain threshold
 
                 area = math.pi * (r*EARTH_RADIUS)**2 / 1e6
@@ -489,7 +484,6 @@ class dense_thresholder(thresholder):
                 res[f'{r*EARTH_RADIUS}m'] = crime_densities
         
         else:
-            print('control')
             for r in radii:
                 area = math.pi * (r*EARTH_RADIUS)**2 / 1e6
                 _, idxs = crime_nn.radius_neighbors(X = coords[['lat', 'lon']], radius = r)
@@ -515,9 +509,9 @@ class dense_thresholder(thresholder):
         
         cluster_col = self._year_cluster_key[year]
         cluster_mask = (self._feature_df[cluster_col] == cluster) # Select features in cluster
-        df = self._feature_df[cluster_mask][['date', 'lat', 'lon', 'max_threshold']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
+        df = self._feature_df[cluster_mask][['date', 'lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster
 
-        res = self._intervaled_crime_density(year = year, radii = radii, coords = df)
+        res = self._intervaled_crime_density(year = year, radii = radii, coords = df, control = False)
 
         return res
     
@@ -541,7 +535,7 @@ class dense_thresholder(thresholder):
             sampled_points = pd.concat(objs = [sampled_points, self._random_sample(n_samples = n_samples, center = point, radius = control_sample_radius)], ignore_index = True)
         sampled_points['date'] = pd.Timestamp(year = year, month = 1, day = 1)
 
-        res = self._intervaled_crime_density(year = year, radii = radii, coords = sampled_points)
+        res = self._intervaled_crime_density(year = year, radii = radii, coords = sampled_points, control = True)
 
         return res
     
