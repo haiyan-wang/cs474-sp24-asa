@@ -9,90 +9,13 @@ import geopandas as gpd
 import shapely
 from shapely.geometry import Point, Polygon
 
+from utils import utils
+
 
 
 # Constants
 global EARTH_RADIUS
 EARTH_RADIUS = 6.371e6
-
-
-
-class utils:
-
-    def __init__(self):
-        pass
-
-    @staticmethod
-    def deg_to_rad(deg):
-        '''
-        Convert degrees to radians
-        '''
-
-        return (deg*math.pi)/180
-    
-    @staticmethod
-    def rad_to_deg(rad):
-        '''
-        Convert radians to degrees
-        '''
-
-        return (rad/math.pi)*180
-
-    @staticmethod
-    def plot(thresholder_obj, year):
-        '''
-        Plot thresholding results for all clusters in a given year
-        '''
-
-        feature_arr, control_arr = [], []
-        for cluster in range(4):
-            thresholder_obj.set_data_params(year, cluster)
-            feature_res, control_res = thresholder_obj.calculate()
-            feature_arr.append(feature_res)
-            control_arr.append(control_res)
-
-        thresholds = thresholder_obj.thresholds
-
-        fig, axs = plt.subplots(2, 2, figsize = (12, 10))
-        r, c = 0, 0 
-        for cluster in range(4):
-            axs[r][c].set_title(f'{thresholder_obj.feature}: {year}, Cluster {cluster}')
-            axs[r][c].scatter(thresholds*EARTH_RADIUS, feature_arr[cluster], c = 'blue', label = 'Treatment')
-            axs[r][c].scatter(thresholds*EARTH_RADIUS, control_arr[cluster], c = 'red', label = 'Control')
-            axs[r][c].set_xlabel('Radius (m)')
-            axs[r][c].set_ylabel('Daily Crime Density (count / km^2)')
-
-            if c == 0:
-                c += 1
-            else:
-                c = 0
-                r += 1
-
-        handles, labels = axs[0][0].get_legend_handles_labels()
-        fig.legend(handles, labels)
-        return fig
-    
-    @staticmethod
-    def label_tract(point, shapefile, radians = True):
-        '''
-        Return tract label of single point, given as (lat, lon) coordinate pair
-            - Important that shapefile columns are labeled correctly: 'tract_id' and 'geometry'
-            - Make sure to specify if point is given in degrees or radians - it must be converted to degrees before calling sjoin
-
-        Originally used for crime rate calculations, no longer called 
-        '''
-
-        if radians:
-            point = Point(utils.rad_to_deg(point[1]), utils.rad_to_deg(point[0]))
-        else:
-            point = Point(point[1], point[0])
-        
-        gdf = gpd.GeoDataFrame(geometry = [point])
-        gdf.crs = 'EPSG:4326'
-        gdf = gdf.to_crs('EPSG:4326')
-        labeled_gdf = gdf.sjoin(shapefile[['tract_id', 'geometry']], how = 'left', predicate = 'intersects')
-
-        return labeled_gdf['tract_id'].loc[0]
     
 
 
@@ -235,7 +158,6 @@ class thresholder:
         # Census tracts
         self._tracts_20 = gpd.read_file(self._data_path + 'census_boundaries/census_tract_boundaries_2020.json') 
         self._tracts_20['tract_id'] = '1400000US' + self._tracts_20['GEOID'].astype(str)
-        self._tracts_20.drop('GEOID', axis = 1, inplace = True)
         self._tracts_20 = self._tracts_20[['tract_id', 'Shape__Area', 'geometry']]
         self._tracts_20.rename({'Shape__Area': 'area'}, axis = 1, inplace = True)
         self._tracts_20['centroid'] = self._tracts_20['geometry'].to_crs('+proj=cea').centroid.to_crs(self._tracts_20.crs)
@@ -331,19 +253,19 @@ class thresholder:
             stepsize = self.threshold_step, 
             n_thresholds = self.n_thresholds)
         
-        treatment_res = self._feature_treatment(
+        treatment_res, treatment_errs = self._feature_treatment(
             year = self.year, 
             cluster = self.cluster, 
             radii = self.thresholds)
         
-        control_res = self._control_treatment(
+        control_res, control_errs = self._control_treatment(
             year = self.year, 
             cluster = self.cluster, 
             radii = self.thresholds, 
             control_sample_radius = self.control_sample_radius, 
             n_samples = self.n_control_samples)
 
-        return treatment_res, control_res
+        return treatment_res, treatment_errs, control_res, control_errs
 
 
 
@@ -388,7 +310,7 @@ class sparse_thresholder(thresholder):
             
             res[f'{r*EARTH_RADIUS}m'] = crime_densities
 
-        return res.mean()
+        return res.mean(), res.std()
     
     def _control_treatment(self, year, cluster, radii, control_sample_radius, n_samples):
         '''
@@ -498,7 +420,7 @@ class dense_thresholder(thresholder):
                 
                 res[f'{r*EARTH_RADIUS}m'] = crime_densities
 
-        return res.mean()
+        return res.mean(), res.std()
     
     def _feature_treatment(self, year, cluster, radii):
         '''
@@ -538,54 +460,3 @@ class dense_thresholder(thresholder):
         res = self._intervaled_crime_density(year = year, radii = radii, coords = sampled_points, control = True)
 
         return res
-    
-'''
-# Calculate average crime rate across treatment and control tracts
-
-
-crime12_tractlevel['crime_density'] = crime12_tractlevel['crime_count'] / crime12_tractlevel['area']
-crime17_tractlevel['crime_density'] = crime17_tractlevel['crime_count'] / crime17_tractlevel['area']
-crime22_tractlevel['crime_density'] = crime22_tractlevel['crime_count'] / crime22_tractlevel['area']
-
-def average_crime_rate(year, cluster):
-    Calculate average crime rate across treatment and control tracts
-
-    crime_year_map = {
-        2012: crime12_tractlevel,
-        2017: crime17_tractlevel,
-        2022: crime22_tractlevel
-    }
-
-    cluster_col = YEAR_KEY[year]
-    crime_df = crime_year_map[year]
-
-    feature_cluster_mask = (libraries[cluster_col] == cluster) # Select libraries in cluster
-    treatment_tracts = set(libraries[feature_cluster_mask]['tract_id']) # Get tracts in cluster containing libraries
-    
-    tract_cluster_mask = (tracts_20[cluster_col] == cluster) # Select tracts in cluster
-    cluster_tracts = set(tracts_20[tract_cluster_mask]['tract_id']) 
-    control_tracts = cluster_tracts.difference(treatment_tracts) # Get tracts in cluster that don't contain libraries
-
-    treatment_mask = crime_df['tract_id'].isin(treatment_tracts)
-    control_mask = crime_df['tract_id'].isin(control_tracts)
-
-    treatment_crime_density = crime_df[treatment_mask]['crime_density'].mean()
-    control_crime_density = crime_df[control_mask]['crime_density'].mean()
-
-    return treatment_crime_density, control_crime_density
-
-treatment_crime_density_12_0, control_crime_density_12_0 = average_crime_rate(2012, 0)
-treatment_crime_density_12_1, control_crime_density_12_1 = average_crime_rate(2012, 1)
-treatment_crime_density_12_2, control_crime_density_12_2 = average_crime_rate(2012, 2)
-treatment_crime_density_12_3, control_crime_density_12_3 = average_crime_rate(2012, 3)
-
-treatment_crime_density_17_0, control_crime_density_17_0 = average_crime_rate(2017, 0)
-treatment_crime_density_17_1, control_crime_density_17_1 = average_crime_rate(2017, 1)
-treatment_crime_density_17_2, control_crime_density_17_2 = average_crime_rate(2017, 2)
-treatment_crime_density_17_3, control_crime_density_17_3 = average_crime_rate(2017, 3)
-
-treatment_crime_density_22_0, control_crime_density_22_0 = average_crime_rate(2022, 0)
-treatment_crime_density_22_1, control_crime_density_22_1 = average_crime_rate(2022, 1)
-treatment_crime_density_22_2, control_crime_density_22_2 = average_crime_rate(2022, 2)
-treatment_crime_density_22_3, control_crime_density_22_3 = average_crime_rate(2022, 3)
-'''
