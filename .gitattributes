@@ -36,3 +36,4 @@
 /New[[:space:]]York[[:space:]]City/raw_data/geographies/NYC_Building_Footprints.geojson filter=lfs diff=lfs merge=lfs -text
 /Chicago/processed_data/targets/chicago_violent_crime_processed.csv filter=lfs diff=lfs merge=lfs -text
 /Chicago/raw_data/geographies/BuildingFootprints.geojson filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/processed_data_relabeled_tracts/crime/nypd_complaints.csv filter=lfs diff=lfs merge=lfs -text

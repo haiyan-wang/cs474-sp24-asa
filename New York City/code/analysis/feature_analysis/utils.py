@@ -41,26 +41,34 @@ class utils:
         Plot thresholding results for all clusters in a given year
         '''
 
-        feature_arr, control_arr, feature_err_arr, control_err_arr = [], [], [], []
+        feature_arr, control_arr, feature_err_arr, control_err_arr, feature_n_arr = [], [], [], [], []
         for cluster in range(4):
             thresholder_obj.set_data_params(year, cluster)
-            feature_res, feature_error_res, control_res, control_error_res = thresholder_obj.calculate()
+            feature_res, feature_error_res, feature_n, control_res, control_error_res = thresholder_obj.calculate()
             feature_arr.append(feature_res)
             control_arr.append(control_res)
             feature_err_arr.append(feature_error_res)
             control_err_arr.append(control_error_res)
+            feature_n_arr.append(feature_n)
 
         thresholds = thresholder_obj.thresholds
 
         fig, axs = plt.subplots(2, 2, figsize = (12, 10))
+        
+        plt.subplots_adjust(hspace = 0.3, wspace = 0.3)
+        feature_name = ' '.join(thresholder_obj.feature.split('_')).title()
+        fig.suptitle(f'New York City {feature_name}: {year}', fontsize = 15)
+        
         r, c = 0, 0 
         for cluster in range(4):
-            axs[r][c].set_title(f'{thresholder_obj.feature}: {year}, Cluster {cluster}')
+
             axs[r][c].errorbar(thresholds*EARTH_RADIUS, feature_arr[cluster], yerr = feature_err_arr[cluster], fmt='o', c = 'blue', label = 'Treatment')
             axs[r][c].errorbar(thresholds*EARTH_RADIUS, control_arr[cluster], yerr = control_err_arr[cluster], fmt='o', c = 'red', label = 'Control')
+
+            axs[r][c].set_title(f'Cluster {cluster} (n = {feature_n_arr[cluster]})')
             axs[r][c].set_xlabel('Radius (m)')
             axs[r][c].set_ylabel('Daily Crime Density (count / km^2)')
-            axs[r][c].set_ylim(bottom=0)
+            axs[r][c].set_ylim(bottom = 0)
 
             if c == 0:
                 c += 1
@@ -69,7 +77,8 @@ class utils:
                 r += 1
 
         handles, labels = axs[0][0].get_legend_handles_labels()
-        fig.legend(handles, labels)
+        fig.legend(handles, labels, ncols = 2, loc = 'upper center', bbox_to_anchor = (0.5, 0.95))
+
         return fig
     
     @staticmethod
