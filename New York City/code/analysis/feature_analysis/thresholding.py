@@ -38,7 +38,7 @@ class thresholder:
         '''
 
         # File paths
-        self._data_path = '../../../processed_data/'
+        self._data_path = '../../../processed_data_relabeled_tracts/'
         self._cluster_path = '../region_clustering/clusters/'
 
         # Feature filenames
@@ -96,32 +96,6 @@ class thresholder:
         self.control_sample_radius = control_sample_radius
         self.n_control_samples = n_control_samples
 
-    def __repr__(self):
-        msg = f'''Thresholder:
-    Feature = {self.feature}
-    Year = {self.year}
-    Cluster = {self.cluster}
-    Threshold Start = {self.threshold_start}
-    Threshold Stepsize = {self.threshold_step}
-    Threshold Count = {self.n_thresholds}
-    Control Sample Radius = {self.control_sample_radius}
-    Control Sample Count = {self.n_control_samples}'''
-        
-        return msg
-
-    def __str__(self):
-        msg = f'''Thresholder:
-    Feature = {self.feature}
-    Year = {self.year}
-    Cluster = {self.cluster}
-    Threshold Start = {self.threshold_start}
-    Threshold Stepsize = {self.threshold_step}
-    Threshold Count = {self.n_thresholds}
-    Control Sample Radius = {self.control_sample_radius}
-    Control Sample Count = {self.n_control_samples}'''
-        
-        return msg
-
     def set_data_params(self, year, cluster):
         '''
         Separate initialization of data parameters (to avoid long reinitialization of crime dataset each time)
@@ -145,38 +119,45 @@ class thresholder:
         self._feature_df['date'] = pd.to_datetime(self._feature_df['date'], format = '%Y-%m-%d')
 
         # Crime
-        self._crime_df = pd.read_csv(self._data_path + 'crime/nypd_complaints.csv', usecols = ['date', 'lat', 'lon', 'tract_id'])
+        self._crime_df = pd.read_csv(self._data_path + 'crime/nypd_complaints.csv', usecols = ['date', 'lat', 'lon', 'tract_id_10', 'tract_id_20'])
         self._crime_df['date'] = pd.to_datetime(self._crime_df['date'], format = '%m/%d/%Y')
         self._crime_df['lat'] = utils.deg_to_rad(self._crime_df['lat'])
         self._crime_df['lon'] = utils.deg_to_rad(self._crime_df['lon'])
 
         # Demographic clusters
         self._clusters12 = pd.read_csv(self._cluster_path + 'clusters_2012.csv', usecols = ['tract_id', 'dbscan'])
+        self._clusters12.rename({'tract_id': 'tract_id_10'}, axis = 1, inplace = True)
         self._clusters17 = pd.read_csv(self._cluster_path + 'clusters_2017.csv', usecols = ['tract_id', 'dbscan'])
+        self._clusters17.rename({'tract_id': 'tract_id_10'}, axis = 1, inplace = True)
         self._clusters22 = pd.read_csv(self._cluster_path + 'clusters_2022.csv', usecols = ['tract_id', 'dbscan'])
+        self._clusters22.rename({'tract_id': 'tract_id_20'}, axis = 1, inplace = True)
 
         # Census tracts
+        self._tracts_10 = gpd.read_file(self._data_path + 'census_boundaries/census_tract_boundaries_2010.json') 
+        self._tracts_10 = self._tracts_10[['tract_id', 'geometry']]
+        self._tracts_10.rename({'tract_id': 'tract_id_10'}, axis = 1, inplace = True)
+        self._tracts_10['centroid'] = self._tracts_10['geometry'].to_crs('+proj=cea').centroid.to_crs(self._tracts_10.crs)
         self._tracts_20 = gpd.read_file(self._data_path + 'census_boundaries/census_tract_boundaries_2020.json') 
         self._tracts_20['tract_id'] = '1400000US' + self._tracts_20['GEOID'].astype(str)
-        self._tracts_20 = self._tracts_20[['tract_id', 'Shape__Area', 'geometry']]
-        self._tracts_20.rename({'Shape__Area': 'area'}, axis = 1, inplace = True)
+        self._tracts_20 = self._tracts_20[['tract_id', 'geometry']]
+        self._tracts_20.rename({'tract_id': 'tract_id_20'}, axis = 1, inplace = True)
         self._tracts_20['centroid'] = self._tracts_20['geometry'].to_crs('+proj=cea').centroid.to_crs(self._tracts_20.crs)
 
         # Label each feature with its cluster in a given year
-        self._feature_df = self._feature_df.merge(self._clusters12, how = 'left', on = 'tract_id')
+        self._feature_df = self._feature_df.merge(self._clusters12, how = 'left', on = 'tract_id_10')
         self._feature_df.rename({'dbscan': 'cluster_2012'}, axis = 1, inplace = True)
-        self._feature_df = self._feature_df.merge(self._clusters17, how = 'left', on = 'tract_id')
+        self._feature_df = self._feature_df.merge(self._clusters17, how = 'left', on = 'tract_id_10')
         self._feature_df.rename({'dbscan': 'cluster_2017'}, axis = 1, inplace = True)
-        self._feature_df = self._feature_df.merge(self._clusters22, how = 'left', on = 'tract_id')
+        self._feature_df = self._feature_df.merge(self._clusters22, how = 'left', on = 'tract_id_20')
         self._feature_df.rename({'dbscan': 'cluster_2022'}, axis = 1, inplace = True)
 
         # Label each tract with its cluster in a given year
         # NOTE: There are NaNs in the resulting dataframe, presumably due to some tracts being dropped during clustering due to missing data 
-        self._tracts_20 = self._tracts_20.merge(self._clusters12, how = 'left', on = 'tract_id')
-        self._tracts_20.rename({'dbscan': 'cluster_2012'}, axis = 1, inplace = True)
-        self._tracts_20 = self._tracts_20.merge(self._clusters17, how = 'left', on = 'tract_id')
-        self._tracts_20.rename({'dbscan': 'cluster_2017'}, axis = 1, inplace = True)
-        self._tracts_20 = self._tracts_20.merge(self._clusters22, how = 'left', on = 'tract_id')
+        self._tracts_10 = self._tracts_10.merge(self._clusters12, how = 'left', on = 'tract_id_10')
+        self._tracts_10.rename({'dbscan': 'cluster_2012'}, axis = 1, inplace = True)
+        self._tracts_10 = self._tracts_10.merge(self._clusters17, how = 'left', on = 'tract_id_10')
+        self._tracts_10.rename({'dbscan': 'cluster_2017'}, axis = 1, inplace = True)
+        self._tracts_20 = self._tracts_20.merge(self._clusters22, how = 'left', on = 'tract_id_20')
         self._tracts_20.rename({'dbscan': 'cluster_2022'}, axis = 1, inplace = True)
         # self._tracts_20.dropna(inplace = True)
 
@@ -217,7 +198,9 @@ class thresholder:
         date_mask = self._feature_year_mask_key[self.year]
 
         df = self._feature_df[cluster_mask & date_mask][['lat', 'lon']].reset_index(drop = True) # df containing only features in tracts belonging to a specific cluster and specific time period
+        n = df.shape[0]
         res = self._intervaled_crime_density(year = year, radii = radii, coords = df)
+        res += (n,)
 
         return res
     
@@ -253,7 +236,7 @@ class thresholder:
             stepsize = self.threshold_step, 
             n_thresholds = self.n_thresholds)
         
-        treatment_res, treatment_errs = self._feature_treatment(
+        treatment_res, treatment_errs, treatment_n = self._feature_treatment(
             year = self.year, 
             cluster = self.cluster, 
             radii = self.thresholds)
@@ -265,7 +248,7 @@ class thresholder:
             control_sample_radius = self.control_sample_radius, 
             n_samples = self.n_control_samples)
 
-        return treatment_res, treatment_errs, control_res, control_errs
+        return treatment_res, treatment_errs, treatment_n, control_res, control_errs
 
 
 
@@ -310,7 +293,7 @@ class sparse_thresholder(thresholder):
             
             res[f'{r*EARTH_RADIUS}m'] = crime_densities
 
-        return res.mean(), res.std()
+        return res.mean(), res.sem()
     
     def _control_treatment(self, year, cluster, radii, control_sample_radius, n_samples):
         '''
@@ -321,14 +304,22 @@ class sparse_thresholder(thresholder):
         '''
         
         cluster_col = self._year_cluster_key[year]
-        cluster_mask = (self._tracts_20[cluster_col] == cluster) # Select tracts in cluster
-        cluster_tracts = set(self._tracts_20[cluster_mask]['tract_id'])
-        feature_tracts = set(self._feature_df[self._feature_df[cluster_col] == cluster]['tract_id']) # Tracts in cluster containing feature
-        control_tracts = cluster_tracts.difference(feature_tracts)
+        
+        if year == 2012 or year == 2017:
+            cluster_mask = (self._tracts_10[cluster_col] == cluster) # Select tracts in cluster
+            cluster_tracts = set(self._tracts_10[cluster_mask]['tract_id_10'])
+            feature_tracts = set(self._feature_df[self._feature_df[cluster_col] == cluster]['tract_id_10']) # Tracts in cluster containing feature
+            control_tracts = cluster_tracts.difference(feature_tracts)
+            control_mask = (self._tracts_10['tract_id_10'].isin(control_tracts)) # Select tracts without feature
+            centroids = list(self._tracts_10[cluster_mask & control_mask]['centroid']) # Centroids of untreated tracts in cluster
 
-        control_mask = (self._tracts_20['tract_id'].isin(control_tracts)) # Select tracts without feature
-
-        centroids = list(self._tracts_20[cluster_mask & control_mask]['centroid']) # Centroids of untreated tracts in cluster
+        elif year == 2022:
+            cluster_mask = (self._tracts_20[cluster_col] == cluster) # Select tracts in cluster
+            cluster_tracts = set(self._tracts_20[cluster_mask]['tract_id_20'])
+            feature_tracts = set(self._feature_df[self._feature_df[cluster_col] == cluster]['tract_id_20']) # Tracts in cluster containing feature
+            control_tracts = cluster_tracts.difference(feature_tracts)
+            control_mask = (self._tracts_20['tract_id_20'].isin(control_tracts)) # Select tracts without feature
+            centroids = list(self._tracts_20[cluster_mask & control_mask]['centroid']) # Centroids of untreated tracts in cluster
 
         sampled_points = pd.DataFrame() # Aggregated dataframe of randomly sampled points from each control tract
         for point in centroids: 
@@ -366,7 +357,7 @@ class dense_thresholder(thresholder):
         date_mask = self._feature_year_mask_key[self.year]
         self._feature_nn = NearestNeighbors(metric = 'haversine').fit(X = self._feature_df[date_mask][['lat', 'lon']])
 
-        dists, _ = self._feature_nn.kneighbors(n_neighbors = 1, return_distance = True) # n = 2 because we're fitting and finding kneighbors on the same set of points (nearest neighbor is itself)
+        dists, _ = self._feature_nn.kneighbors(n_neighbors = 1, return_distance = True) 
         dists *= EARTH_RADIUS / 2 # Halve distance to nearest neighbor
         print(min(dists), max(dists))
         max_threshold = (dists - self.threshold_start) // self.threshold_step # Get maximum number of thresholds before region overlaps another feature's region
@@ -420,7 +411,7 @@ class dense_thresholder(thresholder):
                 
                 res[f'{r*EARTH_RADIUS}m'] = crime_densities
 
-        return res.mean(), res.std()
+        return res.mean(), res.sem()
     
     def _feature_treatment(self, year, cluster, radii):
         '''
