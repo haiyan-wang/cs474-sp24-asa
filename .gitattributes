@@ -39,3 +39,4 @@
 /New[[:space:]]York[[:space:]]City/processed_data_relabeled_tracts/crime/nypd_complaints.csv filter=lfs diff=lfs merge=lfs -text
 /Chicago/raw_data/infrastructure/Business_Licenses_20240714.csv filter=lfs diff=lfs merge=lfs -text
 /Chicago/raw_data/infrastructure/Chicago_Food_Inspections_20240714.csv filter=lfs diff=lfs merge=lfs -text
+/Chicago/raw_data/chicago_health_survey/hcs_2023_finaldata_d_id.sas7bdat filter=lfs diff=lfs merge=lfs -text
