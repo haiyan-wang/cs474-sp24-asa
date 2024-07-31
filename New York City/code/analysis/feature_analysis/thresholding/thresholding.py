@@ -285,10 +285,6 @@ class sparse_thresholder(thresholder):
 
             crime_densities = []
             for i, nn_list in enumerate(idxs):
-                # date_mask = (self._crime_df['date'] >= coords.at[i, 'date']) & (self._crime_df['date'] <= pd.Timestamp(year = year, month = 12, day = 31))
-                # n_crimes = self._crime_df.iloc[nn_list][date_mask].shape[0]
-                # n_days = pd.Timestamp(year = year, month = 12, day = 31) - coords.iloc[i]['date']
-                # crime_densities.append(n_crimes / (area*n_days.days)) 
                 crime_densities.append(len(nn_list)/area)
             
             res[f'{r*EARTH_RADIUS}m'] = crime_densities
