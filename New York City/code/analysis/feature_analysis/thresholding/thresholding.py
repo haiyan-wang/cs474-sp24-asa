@@ -38,8 +38,8 @@ class thresholder:
         '''
 
         # File paths
-        self._data_path = '../../../processed_data_relabeled_tracts/'
-        self._cluster_path = '../region_clustering/clusters/'
+        self._data_path = '../../../../processed_data_relabeled_tracts/'
+        self._cluster_path = '../../region_clustering/clusters/'
 
         # Feature filenames
         ### ADD NEW FEATURES AND THEIR ASSOCIATED DATA FILES HERE
