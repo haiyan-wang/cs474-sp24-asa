@@ -44,11 +44,8 @@ class thresholder:
         # Feature filenames
         ### ADD NEW FEATURES AND THEIR ASSOCIATED DATA FILES HERE
         self._feature_filenames = {
-            'abandoned_buildings': 'nyc_abandoned_buildings_controls_dropped.csv',
-            'affordable_housing': 'nyc_affordable_housing_controls_dropped.csv',
-            'affordable_housing_sm': 'nyc_affordable_housing_controls_dropped_sm.csv',
-            'affordable_housing_med': 'nyc_affordable_housing_controls_dropped_med.csv',
-            'affordable_housing_lg': 'nyc_affordable_housing_controls_dropped_lg.csv',
+            'abandoned_buildings': 'nyc_abandoned_buildings.csv',
+            'affordable_housing': 'nyc_affordable_housing.csv',
             'bus_stops': 'nyc_bus_stops.csv',
             'libraries': 'nyc_libraries.csv',
             'liquor_stores': 'nyc_active_liquor_licenses.csv',
