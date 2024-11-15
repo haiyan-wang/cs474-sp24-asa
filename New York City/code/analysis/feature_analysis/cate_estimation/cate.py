@@ -21,6 +21,16 @@ class CATE_estimator:
 
     def __init__(self, structure:str, year:int, n_neighbors:int = 10) -> None:
 
+        self._structure_filenames = {
+            'abandoned_buildings': 'nyc_abandoned_buildings.csv',
+            'affordable_housing': 'nyc_affordable_housing.csv',
+            'bus_stops': 'nyc_bus_stops.csv',
+            'libraries': 'nyc_libraries.csv',
+            'liquor_stores': 'nyc_active_liquor_licenses.csv',
+            'public_schools': 'nyc_public_schools.csv',
+            'subway_stations': 'nyc_subway_stations.csv'
+        }
+
         self._structure = structure
         self._year = year 
         self._n_neighbors = n_neighbors 
@@ -35,16 +45,6 @@ class CATE_estimator:
         self.default_max_diameter = None
 
         self.cate_ests = None
-
-        self._structure_filenames = {
-            'abandoned_buildings': 'nyc_abandoned_buildings.csv',
-            'affordable_housing': 'nyc_affordable_housing.csv',
-            'bus_stops': 'nyc_bus_stops.csv',
-            'libraries': 'nyc_libraries.csv',
-            'liquor_stores': 'nyc_active_liquor_licenses.csv',
-            'public_schools': 'nyc_public_schools.csv',
-            'subway_stations': 'nyc_subway_stations.csv'
-        }
 
         self._initialize_data()
 
