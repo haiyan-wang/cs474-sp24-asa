@@ -108,8 +108,10 @@ class CATE_estimator:
 
         nnT = NearestNeighbors(n_neighbors = self._n_neighbors).fit(X = self._dfT[self._embedding_coords].drop(labels = idx, errors = 'ignore'))
         nnC = NearestNeighbors(n_neighbors = self._n_neighbors).fit(X = self._dfC[self._embedding_coords].drop(labels = idx, errors = 'ignore'))
-        mgT = nnT.kneighbors(X = self._dfT[self._embedding_coords].loc[[idx]], return_distance = False)
-        mgC = nnC.kneighbors(X = self._dfT[self._embedding_coords].loc[[idx]], return_distance = False)
+        # mgT = nnT.kneighbors(X = self._dfT[self._embedding_coords].loc[[idx]], return_distance = False)
+        mgT = nnT.kneighbors(X = self.df[self._embedding_coords].loc[[idx]], return_distance = False)
+        # mgC = nnC.kneighbors(X = self._dfT[self._embedding_coords].loc[[idx]], return_distance = False)
+        mgC = nnC.kneighbors(X = self.df[self._embedding_coords].loc[[idx]], return_distance = False)
 
         return pd.concat([self._dfT.iloc[mgT.flatten()], self._dfC.iloc[mgC.flatten()]])
     
@@ -164,7 +166,7 @@ class CATE_estimator:
         
         cate = {}
 
-        for idx in self.df.loc[self.df[self._treatment] == 1].index: 
+        for idx in self.df.index: # self.df.loc[self.df[self._treatment] == 1].index
         
             t = self.df.loc[[idx]] # Treated unit 
             
