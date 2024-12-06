@@ -63,6 +63,7 @@ class malts_thresholder:
         self.malts_mg = None # Match group matrix from cross validation 
         self.m_opt = None # Distance metric weights from cross validation 
         self.default_max_diameter = None # Default maximum match group diameter for pruning 
+        self.max_diamater = None # Max diameter for pruning, either default or manually set 
         self.cate_ests = None # Dataframe for CATE estimates
         self.pruned_cate_ests = None # Dataframe for pruned CATE estimates
 
@@ -326,7 +327,7 @@ class malts_thresholder:
 
         self.m_opt /= (n_splits*n_repeats) # Calculate average metric weights 
 
-    def mg_diameter(self, unit, mg): 
+    def _mg_diameter(self, unit, mg): 
         '''
             Get diameter of match group
         '''
@@ -361,7 +362,7 @@ class malts_thresholder:
                     yt = np.mean(mgT_Y)
                     yc = np.mean(mgC_Y)
                     self.cate_ests.loc[idx][i] = yt - yc
-                    self.cate_ests.loc[idx]['diameter'] = self.mg_diameter(t[self._demographic_features], mg[self._demographic_features])
+                    self.cate_ests.loc[idx]['diameter'] = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
             
             if model == 'linear': 
                 for i in range(self._thresholds.shape[0]):
@@ -369,7 +370,7 @@ class malts_thresholder:
                     yt = Ridge().fit(X = mgT_X, y = mgT_Y)
                     yc = Ridge().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx]['diameter'] = self.mg_diameter(t[self._demographic_features], mg[self._demographic_features])
+                    self.cate_ests.loc[idx]['diameter'] = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
 
             if model == 'rf': 
                 for i in range(self._thresholds.shape[0]):
@@ -377,46 +378,120 @@ class malts_thresholder:
                     yt = RandomForestRegressor().fit(X = mgT_X, y = mgT_Y)
                     yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx]['diameter'] = self.mg_diameter(t[self._demographic_features], mg[self._demographic_features])
+                    self.cate_ests.loc[idx]['diameter'] = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
 
-        self.default_max_diameter = self.cate_ests['diameter'].mean() + self.cate_ests['diameter'].std()
+        self.default_max_diameter = self.cate_ests['diameter'].mean() + 2*self.cate_ests['diameter'].std()
     
-    def visualize_match_groups(self, r, ax:matplotlib.axes = None) -> matplotlib.axes:
-        '''
-        Plot match group vs CATE for visualization of pruning 
-        '''
-
-        ax = ax or plt.gca()
-        fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests[r], s = 5)
-        ax.set_xlabel('Match Group Diameter')
-        ax.set_ylabel('CATE Estimate')
-        ax.set_title(f'R{r} Match Groups, {self._structure} {self._year}')
-
-        return fig
-
     def prune(self, max_diameter:float = None, verbose = False) -> None: 
         '''
         Remove match groups if their diameter exceeds given threshold 
         '''
 
-        if not max_diameter: 
-            max_diameter = self.default_max_diameter
+        self.max_diamater = max_diameter
+
+        if not self.max_diamater: 
+            self.max_diamater = self.default_max_diameter
 
         if verbose: 
-            n_rows = (self.cate_ests['diameter'] > max_diameter).sum()
-            print(f'Dropping {n_rows} groups at threshold {round(max_diameter, 3)}')
+            n_rows = (self.cate_ests['diameter'] > self.max_diamater).sum()
+            print(f'Dropping {n_rows} groups at threshold {round(self.max_diamater, 3)}')
 
-        self.pruned_cate_ests = self.cate_ests.drop(self.cate_ests[self.cate_ests['diameter'] > max_diameter].index)
+        self.pruned_cate_ests = self.cate_ests.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
+    
+    def visualize_match_groups(self, r, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
+        '''
+        Plot match group vs CATE for visualization of pruning 
+        '''
 
-    def plot_cates(self, r, ax:matplotlib.axes = None) -> matplotlib.axes:
+        ax = ax or plt.gca()
+        ax.set_xlabel('Match Group Diameter')
+        ax.set_ylabel('CATE Estimate')
+
+        if prune: 
+            if self.pruned_cate_ests is not None:    
+                fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests[r], s = 5)
+                ax.axvline(self.max_diamater, c = 'black')
+                ax.set_title(f'Match Groups with Prune Threshold, {self._structure} {self._year}')
+            else:
+                print('Call prune() function to prune match groups')
+                return 
+        else:
+            fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests[r], s = 5)
+            ax.set_title(f'Unpruned R{r} Match Groups, {self._structure} {self._year}')
+
+        return fig
+
+    def plot_cates(self, r, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
         '''
         Plot distribution of CATE estimates and ATE value 
         '''
 
         ax = ax or plt.gca()
-        fig = sns.kdeplot(data = self.cate_ests[r], fill = True, ax = ax)
-        ate = self.cate_ests[r].mean()
-        ax.axvline(ate.mean(), c = 'black')
-        ax.set_title(f'R{r} ATE = {round(ate, 3)}, {self._structure} {self._year}')
+
+        if prune: 
+            if self.pruned_cate_ests is not None:
+                fig = sns.kdeplot(data = self.pruned_cate_ests[r], fill = True, ax = ax)
+                ate = self.pruned_cate_ests[r].mean()
+                ax.axvline(ate.mean(), c = 'black')
+                ax.set_title(f'Pruned R{r} ATE = {round(ate, 3)}, {self._structure} {self._year}')
+            else:
+                print('Call prune() function to prune match groups')
+                return 
+            
+        else:
+            fig = sns.kdeplot(data = self.cate_ests[r], fill = True, ax = ax)
+            ate = self.cate_ests[r].mean()
+            ax.axvline(ate.mean(), c = 'black')
+            ax.set_title(f'Unpruned R{r} ATE = {round(ate, 3)}, {self._structure} {self._year}')
 
         return fig
+    
+    def plot_thresholds(self, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
+        '''
+        Plot result of thresholding (CATE on density at each radius)
+        '''
+
+        r_idxs = [*range(self._thresholds.shape[0])]
+
+        ax = ax or plt.gca()
+        ax.set_xlabel('Radius Index')
+        ax.set_ylabel('CATE Estimate')
+
+        if prune: 
+            if self.pruned_cate_ests is not None:    
+                ate = self.pruned_cate_ests[r_idxs].mean()
+                ate_sem = self.pruned_cate_ests[r_idxs].sem()
+                fig = ax.scatter(x = r_idxs, y = ate)
+                ax.errorbar(x = r_idxs, y = ate, yerr = ate_sem, fmt='o')
+                ax.set_title(f'Pruned Radial Crime Density, {self._structure} {self._year}')
+            else:
+                print('Call prune() function to prune match groups')
+                return 
+        else:
+            ate = self.cate_ests[r_idxs].mean()
+            ate_sem = self.cate_ests[r_idxs].sem()
+            fig = ax.scatter(x = r_idxs, y = ate)
+            ax.errorbar(x = r_idxs, y = ate, yerr = ate_sem, fmt='o')
+            ax.set_title(f'Unpruned Radial Crime Density, {self._structure} {self._year}')
+
+        return fig
+
+    def get_thresholds(self, prune = False) -> tuple:
+        '''
+        Return ATE at each radius 
+        '''
+
+        r_idxs = [*range(self._thresholds.shape[0])]
+
+        if prune: 
+            if self.pruned_cate_ests is not None:    
+                ate = self.pruned_cate_ests[r_idxs].mean()
+                ate_sem = self.pruned_cate_ests[r_idxs].sem()
+            else:
+                print('Call prune() function to prune match groups')
+                return 
+        else:
+            ate = self.cate_ests[r_idxs].mean()
+            ate_sem = self.cate_ests[r_idxs].sem()
+
+        return (ate, ate_sem)
