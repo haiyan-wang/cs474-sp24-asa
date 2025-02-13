@@ -40,3 +40,11 @@
 /Chicago/raw_data/infrastructure/Business_Licenses_20240714.csv filter=lfs diff=lfs merge=lfs -text
 /Chicago/raw_data/infrastructure/Chicago_Food_Inspections_20240714.csv filter=lfs diff=lfs merge=lfs -text
 /Chicago/raw_data/chicago_health_survey/hcs_2023_finaldata_d_id.sas7bdat filter=lfs diff=lfs merge=lfs -text
+/Chicago/processed_data/crime/chicago_violent_crime_processed.csv filter=lfs diff=lfs merge=lfs -text
+/Chicago/raw_data/demographics/nhgis0006_csv/nhgis0006_ts_nominal_20225_tract.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2008/BK08B.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2008/QN08B.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2013/BK.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2013/QN.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2018/pluto_18v2_1.csv filter=lfs diff=lfs merge=lfs -text
+/New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2024/pluto_24v4.csv filter=lfs diff=lfs merge=lfs -text
