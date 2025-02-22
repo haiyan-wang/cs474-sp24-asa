@@ -19,7 +19,7 @@ from utils import utils
 
 
 global DATA_PATH
-DATA_PATH = '../../../../processed_data_relabeled_tracts/'
+DATA_PATH = '../../../../processed_data/'
 
 global EARTH_RADIUS
 EARTH_RADIUS = 6.371e6
@@ -86,6 +86,10 @@ class malts_thresholder:
         self.tract_level_results = None
         self.cate_ests = None # Dataframe for CATE estimates
         self.pruned_cate_ests = None # Dataframe for pruned CATE estimates
+        self._treatment_results = None # Dataframe for estimated outcome under treatment
+        self._pruned_treatment_results = None
+        self._control_results = None # Dataframe for estimated outcome under control
+        self._pruned_control_results = None
 
         self._initialize_data()
         self._crime_nn = NearestNeighbors(metric = 'haversine').fit(X = self.crime_df[['lat', 'lon']]) # NearestNeighbor object for counting crimes 
@@ -337,6 +341,12 @@ class malts_thresholder:
         self.cate_ests = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
                                      columns = [*range(self._radii.shape[0])] + ['diameter'], 
                                      index = self.malts_df.index)
+        self._treatment_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
+                                     columns = [*range(self._radii.shape[0])] + ['diameter'], 
+                                     index = self.malts_df.index)
+        self._control_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
+                                     columns = [*range(self._radii.shape[0])] + ['diameter'], 
+                                     index = self.malts_df.index)
 
         for idx in self.malts_mg_matrix.index: 
         
@@ -347,6 +357,7 @@ class malts_thresholder:
             mg = self.tract_level_results.loc[matched_idxs]
             mgT, mgC = mg[mg['treatment'] == 1], mg[mg['treatment'] == 0]
             mgT_X, mgC_X = mgT[self._demographic_features], mgC[self._demographic_features]
+            diameter = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
 
             if model == 'mean': 
                 for i in range(self._radii.shape[0]):
@@ -354,7 +365,11 @@ class malts_thresholder:
                     yt = np.mean(mgT_Y)
                     yc = np.mean(mgC_Y)
                     self.cate_ests.loc[idx][i] = yt - yc
-                    self.cate_ests.loc[idx]['diameter'] = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
+                    self.cate_ests.loc[idx]['diameter'] = diameter
+                    self._treatment_results.loc[idx][i] = yt
+                    self._treatment_results.loc[idx]['diameter'] = diameter
+                    self._control_results.loc[idx][i] = yc
+                    self._control_results.loc[idx]['diameter'] = diameter
             
             if model == 'linear': 
                 for i in range(self._radii.shape[0]):
@@ -362,7 +377,11 @@ class malts_thresholder:
                     yt = Ridge().fit(X = mgT_X, y = mgT_Y)
                     yc = Ridge().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx]['diameter'] = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
+                    self.cate_ests.loc[idx]['diameter'] = diameter
+                    self._treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
+                    self._treatment_results.loc[idx]['diameter'] = diameter
+                    self._control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
+                    self._control_results.loc[idx]['diameter'] = diameter
 
             if model == 'rf': 
                 for i in range(self._radii.shape[0]):
@@ -370,7 +389,11 @@ class malts_thresholder:
                     yt = RandomForestRegressor().fit(X = mgT_X, y = mgT_Y)
                     yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx]['diameter'] = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
+                    self.cate_ests.loc[idx]['diameter'] = diameter
+                    self._treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
+                    self._treatment_results.loc[idx]['diameter'] = diameter
+                    self._control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
+                    self._control_results.loc[idx]['diameter'] = diameter
 
         self.default_max_diameter = self.cate_ests['diameter'].mean() + 2*self.cate_ests['diameter'].std()
     
@@ -389,6 +412,8 @@ class malts_thresholder:
             print(f'Dropping {n_rows} groups at threshold {round(self.max_diamater, 3)}')
 
         self.pruned_cate_ests = self.cate_ests.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
+        self._pruned_treatment_results = self._treatment_results.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
+        self._pruned_control_results = self._control_results.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
     
     def visualize_match_groups(self, r, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
         '''
@@ -487,3 +512,20 @@ class malts_thresholder:
             ate_sem = self.cate_ests[r_idxs].sem()
 
         return (ate, ate_sem)
+    
+    def save_tables(self, path = '', prune = False) -> None: 
+        '''
+        Save dataframes with CATE estimates
+        '''
+
+        fpath = path + f'{self._structure}_{self._year}'
+
+        if prune: 
+            self.pruned_cate_ests.to_csv(fpath + '_cate.csv', index = False)
+            self._pruned_treatment_results.to_csv(fpath + '_treatment.csv', index = False)
+            self._pruned_control_results.to_csv(fpath + '_control.csv', index = False)
+
+        else: 
+            self.cate_ests.to_csv(fpath + '_cate.csv', index = False)
+            self._treatment_results.to_csv(fpath + '_treatment.csv', index = False)
+            self._control_results.to_csv(fpath + '_control.csv', index = False)

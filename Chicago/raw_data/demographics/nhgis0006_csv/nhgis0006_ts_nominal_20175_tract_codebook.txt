@@ -1,0 +1,886 @@
+--------------------------------------------------------------------------------
+Codebook for NHGIS data file 'nhgis0006_ts_nominal_20175_tract'
+--------------------------------------------------------------------------------
+ 
+Contents
+    - Data Summary
+    - Data Dictionary
+    - Geographic Integration Methods
+    - Source Data
+    - Citation and Use
+ 
+Detailed notes on time series design and comparability are available at: 
+    https://www.nhgis.org/sites/www.nhgis.org/files/nhgis_time_series_tables.pdf 
+ 
+--------------------------------------------------------------------------------
+Data Summary
+--------------------------------------------------------------------------------
+ 
+Time series layout:     Time varies by file
+Geographic level:       Census Tract (by State--County)
+Geographic integration: Nominal
+Measurement time:       2013-2017
+ 
+Tables:
+ 
+1. Total Population
+   Code: AV0
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+2. Persons by Sex [2]
+   Code: AV1
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+3. Persons by Sex [2] by Age [18]
+   Code: B58
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+4. Persons by Race [6*]
+   Code: AA0
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+5. Total Households
+   Code: AR5
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+6. Persons of Marrying Age* by Sex [2] by Marital Status [6]
+   Code: BL1
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+7. Persons 25 Years and Over by Educational Attainment [7]
+   Code: B85
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+8. Persons 16 Years and Over by Labor Force and Employment Status [6]
+   Code: B84
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+9. Median Household Income in Previous Year
+   Code: B79
+   Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+10. Persons* below Poverty Level in Previous Year
+    Code: CL6
+    Subdivided into 3 files:
+       nhgis0006_ts_20125_tract.csv
+       nhgis0006_ts_20175_tract.csv
+       nhgis0006_ts_20225_tract.csv
+ 
+--------------------------------------------------------------------------------
+Data Dictionary
+--------------------------------------------------------------------------------
+ 
+Context Fields 
+        NHGISCODE:   NHGIS Integrated Geographic Unit Code
+        GJOIN2017:   GIS Join Match Code, 2017
+        YEAR:        Data File Year
+        STATE:       NHGIS Integrated State Name
+        STATEFP:     FIPS State Code
+        STATENH:     NHGIS Integrated State Code
+        COUNTY:      NHGIS Integrated County Name
+        COUNTYFP:    FIPS County Code
+        COUNTYNH:    NHGIS Integrated County Code
+        TRACTA:      NHGIS Integrated Census Tract Code
+        NAME:        Area Name, 2013-2017
+ 
+Table 1: (AV0) Total Population
+        AV0AA175:    Persons: Total
+ 
+Table 2: (AV1) Persons by Sex [2]
+        AV1AA175:    Persons: Male
+        AV1AB175:    Persons: Female
+ 
+Table 3: (B58) Persons by Sex [2] by Age [18]
+        B58AA175:    Persons: Male ~ Under 5 years
+        B58AB175:    Persons: Male ~ 5 to 9 years
+        B58AC175:    Persons: Male ~ 10 to 14 years
+        B58AD175:    Persons: Male ~ 15 to 17 years
+        B58AE175:    Persons: Male ~ 18 and 19 years
+        B58AF175:    Persons: Male ~ 20 years
+        B58AG175:    Persons: Male ~ 21 years
+        B58AH175:    Persons: Male ~ 22 to 24 years
+        B58AI175:    Persons: Male ~ 25 to 29 years
+        B58AJ175:    Persons: Male ~ 30 to 34 years
+        B58AK175:    Persons: Male ~ 35 to 44 years
+        B58AL175:    Persons: Male ~ 45 to 54 years
+        B58AM175:    Persons: Male ~ 55 to 59 years
+        B58AN175:    Persons: Male ~ 60 and 61 years
+        B58AO175:    Persons: Male ~ 62 to 64 years
+        B58AP175:    Persons: Male ~ 65 to 74 years
+        B58AQ175:    Persons: Male ~ 75 to 84 years
+        B58AR175:    Persons: Male ~ 85 years and over
+        B58AS175:    Persons: Female ~ Under 5 years
+        B58AT175:    Persons: Female ~ 5 to 9 years
+        B58AU175:    Persons: Female ~ 10 to 14 years
+        B58AV175:    Persons: Female ~ 15 to 17 years
+        B58AW175:    Persons: Female ~ 18 and 19 years
+        B58AX175:    Persons: Female ~ 20 years
+        B58AY175:    Persons: Female ~ 21 years
+        B58AZ175:    Persons: Female ~ 22 to 24 years
+        B58BA175:    Persons: Female ~ 25 to 29 years
+        B58BB175:    Persons: Female ~ 30 to 34 years
+        B58BC175:    Persons: Female ~ 35 to 44 years
+        B58BD175:    Persons: Female ~ 45 to 54 years
+        B58BE175:    Persons: Female ~ 55 to 59 years
+        B58BF175:    Persons: Female ~ 60 and 61 years
+        B58BG175:    Persons: Female ~ 62 to 64 years
+        B58BH175:    Persons: Female ~ 65 to 74 years
+        B58BI175:    Persons: Female ~ 75 to 84 years
+        B58BJ175:    Persons: Female ~ 85 years and over
+ 
+Table 4: (AA0) Persons by Race [6*]
+        AA0AA175:    Persons: White (single race)
+        AA0AB175:    Persons: Black or African American (single race)
+        AA0AC175:    Persons: American Indian and Alaska Native (single race)
+        AA0AD175:    Persons: Asian and Pacific Islander (single race)
+        AA0AE175:    Persons: Some Other Race (single race)
+        AA0AF175:    Persons: Two or More Races
+ 
+Table 5: (AR5) Total Households
+        AR5AA175:    Households: Total
+ 
+Table 6: (BL1) Persons of Marrying Age* by Sex [2] by Marital Status [6]
+        BL1AA175:    Persons: Male ~ Never married
+        BL1AB175:    Persons: Male ~ Now married
+        BL1AC175:    Persons: Male ~ Now married--Not separated
+        BL1AD175:    Persons: Male ~ Now married--Separated
+        BL1AE175:    Persons: Male ~ Widowed
+        BL1AF175:    Persons: Male ~ Divorced
+        BL1AG175:    Persons: Female ~ Never married
+        BL1AH175:    Persons: Female ~ Now married
+        BL1AI175:    Persons: Female ~ Now married--Not separated
+        BL1AJ175:    Persons: Female ~ Now married--Separated
+        BL1AK175:    Persons: Female ~ Widowed
+        BL1AL175:    Persons: Female ~ Divorced
+ 
+Table 7: (B85) Persons 25 Years and Over by Educational Attainment [7]
+        B85AA175:    Persons: 25 years and over ~ Less than 9th grade
+        B85AB175:    Persons: 25 years and over ~ 9th to 12th grade, no diploma
+        B85AC175:    Persons: 25 years and over ~ High school graduate, GED, or alternative
+        B85AD175:    Persons: 25 years and over ~ Some college, no degree
+        B85AE175:    Persons: 25 years and over ~ Associate's degree
+        B85AF175:    Persons: 25 years and over ~ Bachelor's degree
+        B85AG175:    Persons: 25 years and over ~ Graduate or professional degree
+ 
+Table 8: (B84) Persons 16 Years and Over by Labor Force and Employment Status [6]
+        B84AA175:    Persons: 16 years and over ~ In labor force
+        B84AB175:    Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AC175:    Persons: 16 years and over ~ In labor force--Civilian
+        B84AD175:    Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AE175:    Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AF175:    Persons: 16 years and over ~ Not in labor force
+ 
+Table 9: (B79) Median Household Income in Previous Year
+        B79AA175:    Median income in previous year: Households
+ 
+Table 10: (CL6) Persons* below Poverty Level in Previous Year
+        CL6AA175:    Persons: Poverty status is determined ~ Income below poverty level
+ 
+Margins of Error 
+ 
+Table 1: (AV0) Total Population
+        AV0AA175M:   Margin of error: Persons: Total
+ 
+Table 2: (AV1) Persons by Sex [2]
+        AV1AA175M:   Margin of error: Persons: Male
+        AV1AB175M:   Margin of error: Persons: Female
+ 
+Table 3: (B58) Persons by Sex [2] by Age [18]
+        B58AA175M:   Margin of error: Persons: Male ~ Under 5 years
+        B58AB175M:   Margin of error: Persons: Male ~ 5 to 9 years
+        B58AC175M:   Margin of error: Persons: Male ~ 10 to 14 years
+        B58AD175M:   Margin of error: Persons: Male ~ 15 to 17 years
+        B58AE175M:   Margin of error: Persons: Male ~ 18 and 19 years
+        B58AF175M:   Margin of error: Persons: Male ~ 20 years
+        B58AG175M:   Margin of error: Persons: Male ~ 21 years
+        B58AH175M:   Margin of error: Persons: Male ~ 22 to 24 years
+        B58AI175M:   Margin of error: Persons: Male ~ 25 to 29 years
+        B58AJ175M:   Margin of error: Persons: Male ~ 30 to 34 years
+        B58AK175M:   Margin of error: Persons: Male ~ 35 to 44 years
+        B58AL175M:   Margin of error: Persons: Male ~ 45 to 54 years
+        B58AM175M:   Margin of error: Persons: Male ~ 55 to 59 years
+        B58AN175M:   Margin of error: Persons: Male ~ 60 and 61 years
+        B58AO175M:   Margin of error: Persons: Male ~ 62 to 64 years
+        B58AP175M:   Margin of error: Persons: Male ~ 65 to 74 years
+        B58AQ175M:   Margin of error: Persons: Male ~ 75 to 84 years
+        B58AR175M:   Margin of error: Persons: Male ~ 85 years and over
+        B58AS175M:   Margin of error: Persons: Female ~ Under 5 years
+        B58AT175M:   Margin of error: Persons: Female ~ 5 to 9 years
+        B58AU175M:   Margin of error: Persons: Female ~ 10 to 14 years
+        B58AV175M:   Margin of error: Persons: Female ~ 15 to 17 years
+        B58AW175M:   Margin of error: Persons: Female ~ 18 and 19 years
+        B58AX175M:   Margin of error: Persons: Female ~ 20 years
+        B58AY175M:   Margin of error: Persons: Female ~ 21 years
+        B58AZ175M:   Margin of error: Persons: Female ~ 22 to 24 years
+        B58BA175M:   Margin of error: Persons: Female ~ 25 to 29 years
+        B58BB175M:   Margin of error: Persons: Female ~ 30 to 34 years
+        B58BC175M:   Margin of error: Persons: Female ~ 35 to 44 years
+        B58BD175M:   Margin of error: Persons: Female ~ 45 to 54 years
+        B58BE175M:   Margin of error: Persons: Female ~ 55 to 59 years
+        B58BF175M:   Margin of error: Persons: Female ~ 60 and 61 years
+        B58BG175M:   Margin of error: Persons: Female ~ 62 to 64 years
+        B58BH175M:   Margin of error: Persons: Female ~ 65 to 74 years
+        B58BI175M:   Margin of error: Persons: Female ~ 75 to 84 years
+        B58BJ175M:   Margin of error: Persons: Female ~ 85 years and over
+ 
+Table 4: (AA0) Persons by Race [6*]
+        AA0AA175M:   Margin of error: Persons: White (single race)
+        AA0AB175M:   Margin of error: Persons: Black or African American (single race)
+        AA0AC175M:   Margin of error: Persons: American Indian and Alaska Native (single race)
+        AA0AD175M:   Margin of error: Persons: Asian and Pacific Islander (single race)
+        AA0AE175M:   Margin of error: Persons: Some Other Race (single race)
+        AA0AF175M:   Margin of error: Persons: Two or More Races
+ 
+Table 5: (AR5) Total Households
+        AR5AA175M:   Margin of error: Households: Total
+ 
+Table 6: (BL1) Persons of Marrying Age* by Sex [2] by Marital Status [6]
+        BL1AA175M:   Margin of error: Persons: Male ~ Never married
+        BL1AB175M:   Margin of error: Persons: Male ~ Now married
+        BL1AC175M:   Margin of error: Persons: Male ~ Now married--Not separated
+        BL1AD175M:   Margin of error: Persons: Male ~ Now married--Separated
+        BL1AE175M:   Margin of error: Persons: Male ~ Widowed
+        BL1AF175M:   Margin of error: Persons: Male ~ Divorced
+        BL1AG175M:   Margin of error: Persons: Female ~ Never married
+        BL1AH175M:   Margin of error: Persons: Female ~ Now married
+        BL1AI175M:   Margin of error: Persons: Female ~ Now married--Not separated
+        BL1AJ175M:   Margin of error: Persons: Female ~ Now married--Separated
+        BL1AK175M:   Margin of error: Persons: Female ~ Widowed
+        BL1AL175M:   Margin of error: Persons: Female ~ Divorced
+ 
+Table 7: (B85) Persons 25 Years and Over by Educational Attainment [7]
+        B85AA175M:   Margin of error: Persons: 25 years and over ~ Less than 9th grade
+        B85AB175M:   Margin of error: Persons: 25 years and over ~ 9th to 12th grade, no diploma
+        B85AC175M:   Margin of error: Persons: 25 years and over ~ High school graduate, GED, or alternative
+        B85AD175M:   Margin of error: Persons: 25 years and over ~ Some college, no degree
+        B85AE175M:   Margin of error: Persons: 25 years and over ~ Associate's degree
+        B85AF175M:   Margin of error: Persons: 25 years and over ~ Bachelor's degree
+        B85AG175M:   Margin of error: Persons: 25 years and over ~ Graduate or professional degree
+ 
+Table 8: (B84) Persons 16 Years and Over by Labor Force and Employment Status [6]
+        B84AA175M:   Margin of error: Persons: 16 years and over ~ In labor force
+        B84AB175M:   Margin of error: Persons: 16 years and over ~ In labor force--In Armed Forces
+        B84AC175M:   Margin of error: Persons: 16 years and over ~ In labor force--Civilian
+        B84AD175M:   Margin of error: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        B84AE175M:   Margin of error: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        B84AF175M:   Margin of error: Persons: 16 years and over ~ Not in labor force
+ 
+Table 9: (B79) Median Household Income in Previous Year
+        B79AA175M:   Margin of error: Median income in previous year: Households
+ 
+Table 10: (CL6) Persons* below Poverty Level in Previous Year
+        CL6AA175M:   Margin of error: Persons: Poverty status is determined ~ Income below poverty level
+ 
+--------------------------------------------------------------------------------
+Geographic Integration Methods
+--------------------------------------------------------------------------------
+ 
+Nominal Integration:
+
+    Nominally integrated tables link geographic units across time according to
+    their names and codes, disregarding any changes in unit boundaries. The
+    identified geographic units match those from each census source, so the
+    spatial definitions and total number of units may vary from one time to
+    another (e.g., a city may annex land, a tract may be split in two, a new
+    county may be created, etc.). The tables include data for a particular
+    geographic unit only at times when the unit's name or code was in use,
+    resulting in truncated time series for some areas.
+    
+    Users should be cautious when interpreting changes in nominally integrated
+    time series because a single unit code may refer to distinctly different
+    areas at different times. If you are uncertain whether any boundaries
+    changed in your areas of interest, we recommend inspecting NHGIS GIS files
+    to confirm. (NHGIS supplies GIS boundary files for all units and years in
+    nominally integrated time series *except* 1970 places and county
+    subdivisions.)
+    
+    Alternatively, for some topics and time periods, NHGIS provides
+    "geographically standardized" time series, which provide data from multiple
+    times for a single census's geographic units (e.g., 2000 and 2010 data for
+    2010 census units). A disadvantage of standardized time series is that, in
+    areas where source units do not nest perfectly within a unit of the standard
+    year (e.g., where a source 2000 unit intersects multiple 2010 units), NHGIS
+    applies interpolation to standardize the data, a process which may
+    occasionally produce substantial errors.
+
+Complete documentation on time series integration methods is available at:
+    https://www.nhgis.org/documentation/time-series
+ 
+--------------------------------------------------------------------------------
+Source Data
+--------------------------------------------------------------------------------
+ 
+Additional documentation on NHGIS data sources is available at:
+    https://www.nhgis.org/documentation/tabular-data
+
+Table 1: (AV0) Total Population
+ 
+    Time series AA: Persons: Total
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01003. Total Population
+                Universe: Total population
+                    Variable: [AHY1001] Total
+ 
+ 
+Table 2: (AV1) Persons by Sex [2]
+ 
+    Time series AA: Persons: Male
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ002] Male
+ 
+    Time series AB: Persons: Female
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ026] Female
+ 
+ 
+Table 3: (B58) Persons by Sex [2] by Age [18]
+ 
+    Time series AA: Persons: Male ~ Under 5 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ003] Male: Under 5 years
+ 
+    Time series AB: Persons: Male ~ 5 to 9 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ004] Male: 5 to 9 years
+ 
+    Time series AC: Persons: Male ~ 10 to 14 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ005] Male: 10 to 14 years
+ 
+    Time series AD: Persons: Male ~ 15 to 17 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ006] Male: 15 to 17 years
+ 
+    Time series AE: Persons: Male ~ 18 and 19 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ007] Male: 18 and 19 years
+ 
+    Time series AF: Persons: Male ~ 20 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ008] Male: 20 years
+ 
+    Time series AG: Persons: Male ~ 21 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ009] Male: 21 years
+ 
+    Time series AH: Persons: Male ~ 22 to 24 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ010] Male: 22 to 24 years
+ 
+    Time series AI: Persons: Male ~ 25 to 29 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ011] Male: 25 to 29 years
+ 
+    Time series AJ: Persons: Male ~ 30 to 34 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ012] Male: 30 to 34 years
+ 
+    Time series AK: Persons: Male ~ 35 to 44 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ013] Male: 35 to 39 years
+                    Variable: [AHYQ014] Male: 40 to 44 years
+ 
+    Time series AL: Persons: Male ~ 45 to 54 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ015] Male: 45 to 49 years
+                    Variable: [AHYQ016] Male: 50 to 54 years
+ 
+    Time series AM: Persons: Male ~ 55 to 59 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ017] Male: 55 to 59 years
+ 
+    Time series AN: Persons: Male ~ 60 and 61 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ018] Male: 60 and 61 years
+ 
+    Time series AO: Persons: Male ~ 62 to 64 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ019] Male: 62 to 64 years
+ 
+    Time series AP: Persons: Male ~ 65 to 74 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ020] Male: 65 and 66 years
+                    Variable: [AHYQ021] Male: 67 to 69 years
+                    Variable: [AHYQ022] Male: 70 to 74 years
+ 
+    Time series AQ: Persons: Male ~ 75 to 84 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ023] Male: 75 to 79 years
+                    Variable: [AHYQ024] Male: 80 to 84 years
+ 
+    Time series AR: Persons: Male ~ 85 years and over
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ025] Male: 85 years and over
+ 
+    Time series AS: Persons: Female ~ Under 5 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ027] Female: Under 5 years
+ 
+    Time series AT: Persons: Female ~ 5 to 9 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ028] Female: 5 to 9 years
+ 
+    Time series AU: Persons: Female ~ 10 to 14 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ029] Female: 10 to 14 years
+ 
+    Time series AV: Persons: Female ~ 15 to 17 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ030] Female: 15 to 17 years
+ 
+    Time series AW: Persons: Female ~ 18 and 19 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ031] Female: 18 and 19 years
+ 
+    Time series AX: Persons: Female ~ 20 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ032] Female: 20 years
+ 
+    Time series AY: Persons: Female ~ 21 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ033] Female: 21 years
+ 
+    Time series AZ: Persons: Female ~ 22 to 24 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ034] Female: 22 to 24 years
+ 
+    Time series BA: Persons: Female ~ 25 to 29 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ035] Female: 25 to 29 years
+ 
+    Time series BB: Persons: Female ~ 30 to 34 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ036] Female: 30 to 34 years
+ 
+    Time series BC: Persons: Female ~ 35 to 44 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ037] Female: 35 to 39 years
+                    Variable: [AHYQ038] Female: 40 to 44 years
+ 
+    Time series BD: Persons: Female ~ 45 to 54 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ039] Female: 45 to 49 years
+                    Variable: [AHYQ040] Female: 50 to 54 years
+ 
+    Time series BE: Persons: Female ~ 55 to 59 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ041] Female: 55 to 59 years
+ 
+    Time series BF: Persons: Female ~ 60 and 61 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ042] Female: 60 and 61 years
+ 
+    Time series BG: Persons: Female ~ 62 to 64 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ043] Female: 62 to 64 years
+ 
+    Time series BH: Persons: Female ~ 65 to 74 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ044] Female: 65 and 66 years
+                    Variable: [AHYQ045] Female: 67 to 69 years
+                    Variable: [AHYQ046] Female: 70 to 74 years
+ 
+    Time series BI: Persons: Female ~ 75 to 84 years
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ047] Female: 75 to 79 years
+                    Variable: [AHYQ048] Female: 80 to 84 years
+ 
+    Time series BJ: Persons: Female ~ 85 years and over
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B01001. Sex by Age
+                Universe: Total population
+                    Variable: [AHYQ049] Female: 85 years and over
+ 
+ 
+Table 4: (AA0) Persons by Race [6*]
+ 
+    Time series AA: Persons: White (single race)
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B02001. Race
+                Universe: Total population
+                    Variable: [AHY2002] White alone
+ 
+    Time series AB: Persons: Black or African American (single race)
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B02001. Race
+                Universe: Total population
+                    Variable: [AHY2003] Black or African American alone
+ 
+    Time series AC: Persons: American Indian and Alaska Native (single race)
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B02001. Race
+                Universe: Total population
+                    Variable: [AHY2004] American Indian and Alaska Native alone
+ 
+    Time series AD: Persons: Asian and Pacific Islander (single race)
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B02001. Race
+                Universe: Total population
+                    Variable: [AHY2005] Asian alone
+                    Variable: [AHY2006] Native Hawaiian and Other Pacific Islander alone
+ 
+    Time series AE: Persons: Some Other Race (single race)
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B02001. Race
+                Universe: Total population
+                    Variable: [AHY2007] Some other race alone
+ 
+    Time series AF: Persons: Two or More Races
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B02001. Race
+                Universe: Total population
+                    Variable: [AHY2008] Two or more races
+ 
+ 
+Table 5: (AR5) Total Households
+ 
+    Time series AA: Households: Total
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B11001. Household Type (Including Living Alone)
+                Universe: Households
+                    Variable: [AHZZ001] Total
+ 
+ 
+Table 6: (BL1) Persons of Marrying Age* by Sex [2] by Marital Status [6]
+ 
+    Time series AA: Persons: Male ~ Never married
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q003] Male: Never married
+ 
+    Time series AB: Persons: Male ~ Now married
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q004] Male: Now married
+ 
+    Time series AC: Persons: Male ~ Now married--Not separated
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q005] Male: Now married: Married, spouse present
+                    Variable: [AH0Q008] Male: Now married: Married, spouse absent: Other
+ 
+    Time series AD: Persons: Male ~ Now married--Separated
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q007] Male: Now married: Married, spouse absent: Separated
+ 
+    Time series AE: Persons: Male ~ Widowed
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q009] Male: Widowed
+ 
+    Time series AF: Persons: Male ~ Divorced
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q010] Male: Divorced
+ 
+    Time series AG: Persons: Female ~ Never married
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q012] Female: Never married
+ 
+    Time series AH: Persons: Female ~ Now married
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q013] Female: Now married
+ 
+    Time series AI: Persons: Female ~ Now married--Not separated
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q014] Female: Now married: Married, spouse present
+                    Variable: [AH0Q017] Female: Now married: Married, spouse absent: Other
+ 
+    Time series AJ: Persons: Female ~ Now married--Separated
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q016] Female: Now married: Married, spouse absent: Separated
+ 
+    Time series AK: Persons: Female ~ Widowed
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q018] Female: Widowed
+ 
+    Time series AL: Persons: Female ~ Divorced
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B12001. Sex by Marital Status for the Population 15 Years and Over
+                Universe: Population 15 years and over
+                    Variable: [AH0Q019] Female: Divorced
+ 
+ 
+Table 7: (B85) Persons 25 Years and Over by Educational Attainment [7]
+ 
+    Time series AA: Persons: 25 years and over ~ Less than 9th grade
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                Universe: Population 25 years and over
+                    Variable: [AH04002] No schooling completed
+                    Variable: [AH04003] Nursery school
+                    Variable: [AH04004] Kindergarten
+                    Variable: [AH04005] 1st grade
+                    Variable: [AH04006] 2nd grade
+                    Variable: [AH04007] 3rd grade
+                    Variable: [AH04008] 4th grade
+                    Variable: [AH04009] 5th grade
+                    Variable: [AH04010] 6th grade
+                    Variable: [AH04011] 7th grade
+                    Variable: [AH04012] 8th grade
+ 
+    Time series AB: Persons: 25 years and over ~ 9th to 12th grade, no diploma
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                Universe: Population 25 years and over
+                    Variable: [AH04013] 9th grade
+                    Variable: [AH04014] 10th grade
+                    Variable: [AH04015] 11th grade
+                    Variable: [AH04016] 12th grade, no diploma
+ 
+    Time series AC: Persons: 25 years and over ~ High school graduate, GED, or alternative
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                Universe: Population 25 years and over
+                    Variable: [AH04017] Regular high school diploma
+                    Variable: [AH04018] GED or alternative credential
+ 
+    Time series AD: Persons: 25 years and over ~ Some college, no degree
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                Universe: Population 25 years and over
+                    Variable: [AH04019] Some college, less than 1 year
+                    Variable: [AH04020] Some college, 1 or more years, no degree
+ 
+    Time series AE: Persons: 25 years and over ~ Associate's degree
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                Universe: Population 25 years and over
+                    Variable: [AH04021] Associate's degree
+ 
+    Time series AF: Persons: 25 years and over ~ Bachelor's degree
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                Universe: Population 25 years and over
+                    Variable: [AH04022] Bachelor's degree
+ 
+    Time series AG: Persons: 25 years and over ~ Graduate or professional degree
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B15003. Educational Attainment for the Population 25 Years and Over
+                Universe: Population 25 years and over
+                    Variable: [AH04023] Master's degree
+                    Variable: [AH04024] Professional school degree
+                    Variable: [AH04025] Doctorate degree
+ 
+ 
+Table 8: (B84) Persons 16 Years and Over by Labor Force and Employment Status [6]
+ 
+    Time series AA: Persons: 16 years and over ~ In labor force
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B23025. Employment Status for the Population 16 Years and Over
+                Universe: Population 16 years and over
+                    Variable: [AH3P002] In labor force
+ 
+    Time series AB: Persons: 16 years and over ~ In labor force--In Armed Forces
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B23025. Employment Status for the Population 16 Years and Over
+                Universe: Population 16 years and over
+                    Variable: [AH3P006] In labor force: Armed Forces
+ 
+    Time series AC: Persons: 16 years and over ~ In labor force--Civilian
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B23025. Employment Status for the Population 16 Years and Over
+                Universe: Population 16 years and over
+                    Variable: [AH3P003] In labor force: Civilian labor force
+ 
+    Time series AD: Persons: 16 years and over ~ In labor force--Civilian--Employed
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B23025. Employment Status for the Population 16 Years and Over
+                Universe: Population 16 years and over
+                    Variable: [AH3P004] In labor force: Civilian labor force: Employed
+ 
+    Time series AE: Persons: 16 years and over ~ In labor force--Civilian--Unemployed
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B23025. Employment Status for the Population 16 Years and Over
+                Universe: Population 16 years and over
+                    Variable: [AH3P005] In labor force: Civilian labor force: Unemployed
+ 
+    Time series AF: Persons: 16 years and over ~ Not in labor force
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B23025. Employment Status for the Population 16 Years and Over
+                Universe: Population 16 years and over
+                    Variable: [AH3P007] Not in labor force
+ 
+ 
+Table 9: (B79) Median Household Income in Previous Year
+ 
+    Time series AA: Median income in previous year: Households
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Block Groups & Larger Areas]
+            Source table: B19013. Median Household Income in the Past 12 Months (in 2017 Inflation-Adjusted Dollars)
+                Universe: Households
+                    Variable: [AH1P001] Median household income in the past 12 months (in 2017 inflation-adjusted dollars)
+ 
+ 
+Table 10: (CL6) Persons* below Poverty Level in Previous Year
+ 
+    Time series AA: Persons: Poverty status is determined ~ Income below poverty level
+        Source dataset: 2017 American Community Survey: 5-Year Data [2013-2017, Tracts & Larger Areas]
+            Source table: B17001. Poverty Status in the Past 12 Months by Sex by Age
+                Universe: Population for whom poverty status is determined
+                    Variable: [AIFO002] Income in the past 12 months below poverty level
+ 
+--------------------------------------------------------------------------------
+Citation and Use of NHGIS Data
+--------------------------------------------------------------------------------
+ 
+All persons are granted a limited license to use this documentation and the
+accompanying data, subject to the following conditions:
+
+* REDISTRIBUTION: You will not redistribute the data without permission.
+
+  You may publish a subset of the data to meet journal requirements for accessing 
+  data related to a particular publication. Contact us for permission for any other 
+  redistribution; we will consider requests for free and commercial redistribution.
+
+* CITATION: You will cite NHGIS appropriately.
+
+    * Publications and research reports employing NHGIS data (either tabular or GIS) 
+      should include the following citation:
+
+        Steven Manson, Jonathan Schroeder, David Van Riper, Katherine Knowles, Tracy Kugler, Finn Roberts, and Steven Ruggles.
+        IPUMS National Historical Geographic Information System: Version 19.0 
+        [dataset]. Minneapolis, MN: IPUMS. 2024. 
+        http://doi.org/10.18128/D050.V19.0
+
+    * For policy briefs, online resources, or articles in the popular press, we 
+      recommend that you cite the use of NHGIS data as follows:
+
+        IPUMS NHGIS, University of Minnesota, www.nhgis.org.
+
+These terms of use are a legally binding agreement. You can use the data only in 
+accordance with these terms, and any other use is a violation of the agreement. 
+Violations may result in revocation of the agreement and prohibition from using other 
+IPUMS data. If IPUMS or our partners are harmed from your violation, you are 
+responsible for all damages, including reasonable attorney's fees and expenses.
+        
+In addition, we request that users send us a copy of any publications, research
+reports, or educational material making use of the data or documentation.
+
+Send electronic material to: nhgis@umn.edu
+
+Printed matter should be sent to:
+
+    IPUMS NHGIS
+    Institute for Social Research and Data Innovation
+    University of Minnesota
+    50 Willey Hall
+    225 19th Ave S
+    Minneapolis, MN 55455

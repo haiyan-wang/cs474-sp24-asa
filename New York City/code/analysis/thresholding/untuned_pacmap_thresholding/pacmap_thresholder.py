@@ -15,7 +15,7 @@ from sklearn.ensemble import RandomForestRegressor
 from utils import utils
 
 global DATA_PATH, CLUSTER_PATH
-DATA_PATH = '../../../../processed_data_relabeled_tracts/'
+DATA_PATH = '../../../../processed_data/'
 CLUSTER_PATH = '../../../clustering/untuned_embeddings/'
 
 global EARTH_RADIUS
@@ -278,8 +278,8 @@ class pacmap_thresholder:
         '''
 
         self.mg_matrix = pd.DataFrame(np.zeros((self.tract_df.shape[0], self.tract_df.shape[0])), 
-                               columns = self.tract_df.index, 
-                               index = self.tract_df.index)
+                                      columns = self.tract_df.index, 
+                                      index = self.tract_df.index)
 
         for idx in self.tract_df.index: 
 
@@ -289,6 +289,23 @@ class pacmap_thresholder:
             mgC_idxs = nnC.kneighbors(X = self.tract_df[['pacmap_x', 'pacmap_y']].loc[[idx]], return_distance = False)
 
             for matched_idx in np.concatenate([self._dfT.iloc[mgT_idxs.flatten()].index, self._dfC.iloc[mgC_idxs.flatten()].index]):
+                self.mg_matrix.loc[idx, matched_idx] = self.mg_matrix.loc[idx, matched_idx] + 1
+
+    def _get_random_match_groups(self) -> None:
+        '''
+        Generating random match groups 
+        '''
+
+        self.mg_matrix = pd.DataFrame(np.zeros((self.tract_df.shape[0], self.tract_df.shape[0])), 
+                                      columns = self.tract_df.index, 
+                                      index = self.tract_df.index)
+
+        for idx in self.tract_df.index: 
+
+            mgT_idxs = self._dfT.sample(n = self._n_neighbors).index
+            mgC_idxs = self._dfC.sample(n = self._n_neighbors).index
+
+            for matched_idx in np.concatenate([mgT_idxs, mgC_idxs]):
                 self.mg_matrix.loc[idx, matched_idx] = self.mg_matrix.loc[idx, matched_idx] + 1
     
     def _mg_diameter(self, unit:pd.Series, match_group:pd.DataFrame, metric:str = 'mahalanobis') -> float: 
@@ -315,13 +332,17 @@ class pacmap_thresholder:
         
         return np.max(dists)
     
-    def CATE(self, model:str = 'linear', diameter_metric:str = 'mahalanobis') -> None: 
+    def CATE(self, model:str = 'linear', diameter_metric:str = 'mahalanobis', random_mg = False) -> None: 
         '''
         Calculate CATE for all treated tracts
         '''
 
         self._create_cate_df()
-        self._get_match_groups()
+        if random_mg:
+            self._get_random_match_groups()
+        else:
+            self._get_match_groups()
+
         self.cate_ests = pd.DataFrame(np.zeros((self.tract_df.shape[0], self._radii.shape[0] + 1)), 
                                      columns = [*range(self._radii.shape[0])] + ['diameter'], 
                                      index = self.tract_df.index)
@@ -432,6 +453,26 @@ class pacmap_thresholder:
 
         return fig
     
+    def get_densities(self, prune:bool = False) -> tuple:
+        '''
+        Return ATE at each radius 
+        '''
+
+        r_idxs = [*range(self._radii.shape[0])]
+
+        if prune: 
+            if self.pruned_cate_ests is not None:    
+                ate = self.pruned_cate_ests[r_idxs].mean()
+                ate_sem = self.pruned_cate_ests[r_idxs].sem()
+            else:
+                print('Call prune() function to prune match groups')
+                return 
+        else:
+            ate = self.cate_ests[r_idxs].mean()
+            ate_sem = self.cate_ests[r_idxs].sem()
+
+        return (ate, ate_sem)
+    
     def plot_densities(self, ax:matplotlib.axes = None, prune:bool = False) -> matplotlib.axes:
         '''
         Plot result of thresholding (CATE on density at each radius)
@@ -461,24 +502,4 @@ class pacmap_thresholder:
             ax.set_title(f'Unpruned Radial Crime Density, {self._structure} {self._year}')
 
         return fig
-
-    def get_densities(self, prune:bool = False) -> tuple:
-        '''
-        Return ATE at each radius 
-        '''
-
-        r_idxs = [*range(self._radii.shape[0])]
-
-        if prune: 
-            if self.pruned_cate_ests is not None:    
-                ate = self.pruned_cate_ests[r_idxs].mean()
-                ate_sem = self.pruned_cate_ests[r_idxs].sem()
-            else:
-                print('Call prune() function to prune match groups')
-                return 
-        else:
-            ate = self.cate_ests[r_idxs].mean()
-            ate_sem = self.cate_ests[r_idxs].sem()
-
-        return (ate, ate_sem)
 

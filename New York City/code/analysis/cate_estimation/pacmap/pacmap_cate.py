@@ -12,7 +12,7 @@ from sklearn.ensemble import RandomForestRegressor
 
 
 global DATA_PATH, CLUSTER_PATH
-DATA_PATH = '../../../../processed_data_relabeled_tracts/'
+DATA_PATH = '../../../../processed_data/'
 CLUSTER_PATH = '../../../clustering/untuned_embeddings/'
 
 
