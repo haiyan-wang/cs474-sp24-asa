@@ -34,7 +34,7 @@ class malts_thresholder:
                  n_radii:int, 
                  control_sample_radius:float, 
                  n_control_samples:int,
-                 ) -> None:
+                 quantile_cut_proportion:float = None) -> None:
 
         # Add structure codes and filenames as we go 
         self._structure_filenames = {
@@ -58,7 +58,8 @@ class malts_thresholder:
 
         # Treatment
         self.default_treatment_threshold = None # Default treatment threshold
-        self.treatment_threshold = None # Treatment threshold, either default or manually set 
+        self.treatment_threshold = None # Treatment threshold, either default or manually set
+        self.quantile_cut_proportion = quantile_cut_proportion # ratio to cut left and right of median
 
         # MALTS parameters
         self._malts_columns = None # Demographic features, treatment indicator, and outcome columns
@@ -189,7 +190,14 @@ class malts_thresholder:
 
         self.treatment_threshold = threshold
         self.malts_df['treatment'] = (self.malts_df['structure_count'] >= self.treatment_threshold).astype(int)
+        if self.quantile_cut_proportion is not None:
+            # cut middle quantile
+            lower_quantile = self.malts_df['structure_count'].quantile(0.5 - self.quantile_cut_proportion, interpolation = 'lower')
+            upper_quantile = self.malts_df['structure_count'].quantile(0.5 + self.quantile_cut_proportion, interpolation = 'higher')
+            self.malts_df = self.malts_df[(self.malts_df['structure_count'] <= lower_quantile) | 
+                                          (self.malts_df['structure_count'] >= upper_quantile)]
         self._malts_columns = self.malts_df.columns.drop(['tract_id', 'structure_count', 'centroid'], errors = 'ignore') 
+            
 
     def _set_radii(self) -> None:
         '''
