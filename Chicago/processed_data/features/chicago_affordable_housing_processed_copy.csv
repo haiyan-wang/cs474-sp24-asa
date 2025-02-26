@@ -1,4 +1,4 @@
-Community_Area_Name,Community_Area_Number,Property_Name,Address,Zip_Code,Units,lat,lon,Dist_num,Block geoid10,Tract geoid10,Tract geoid20
+Community_Area_Name,Community_Area_Number,Property_Name,Address,Zip_Code,Units,Latitude,Longitude,Dist_num,Block geoid10,Tract geoid10,Tract geoid20
 North Park,13,Edward M. Marx Apts.,5801 N. Pulaski Road,60646,180.0,41.98593151,-87.72836921,17,170311301002015,1700310130100,1700310130100
 Uptown,3,Ruth Shriman House,4040 N. Sheridan Road,60613,231.0,41.95568502,-87.65472513,19,170310321003005,1700310032100,1700310032100
 Lower West Side,31,Casa Oaxaca,1714 W. 19th St.,60608,25.0,41.85603287,-87.66936057,12,170313108002007,1700310310800,1700310310800

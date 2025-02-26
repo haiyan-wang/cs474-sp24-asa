@@ -33,8 +33,7 @@ class malts_thresholder:
                  radius_step:float, 
                  n_radii:int, 
                  control_sample_radius:float, 
-                 n_control_samples:int,
-                 quantile_cut_proportion:float = None) -> None:
+                 n_control_samples:int) -> None:
 
         # Add structure codes and filenames as we go 
         self._structure_filenames = {
@@ -59,7 +58,7 @@ class malts_thresholder:
         # Treatment
         self.default_treatment_threshold = None # Default treatment threshold
         self.treatment_threshold = None # Treatment threshold, either default or manually set
-        self.quantile_cut_proportion = quantile_cut_proportion # ratio to cut left and right of median
+        self.quantile_cut_proportion = None # ratio to cut left and right of median
 
         # MALTS parameters
         self._malts_columns = None # Demographic features, treatment indicator, and outcome columns
@@ -87,10 +86,10 @@ class malts_thresholder:
         self.tract_level_results = None
         self.cate_ests = None # Dataframe for CATE estimates
         self.pruned_cate_ests = None # Dataframe for pruned CATE estimates
-        self._treatment_results = None # Dataframe for estimated outcome under treatment
-        self._pruned_treatment_results = None
-        self._control_results = None # Dataframe for estimated outcome under control
-        self._pruned_control_results = None
+        self.treatment_results = None # Dataframe for estimated outcome under treatment
+        self.pruned_treatment_results = None
+        self.control_results = None # Dataframe for estimated outcome under control
+        self.pruned_control_results = None
 
         self._initialize_data()
         self._crime_nn = NearestNeighbors(metric = 'haversine').fit(X = self.crime_df[['lat', 'lon']]) # NearestNeighbor object for counting crimes 
@@ -180,9 +179,10 @@ class malts_thresholder:
         self.default_treatment_threshold = self.malts_df['structure_count'].median() # Set default treatment threshold as median (50-50)
         self._demographic_features = self.malts_df.columns.drop(['tract_id', 'structure_count', 'crime_rate', 'treatment', 'centroid'], errors = 'ignore')
 
-    def set_treatment(self, threshold:int = None) -> None: 
+    def set_treatment(self, threshold:int = None, quantile_cut:float = None) -> None: 
         '''
-        Label tracts as treated/untreated by structure count threshold 
+        Label tracts as treated/untreated by structure count threshold
+            - Option to cut middle quantiles included for dense features: abandoned_buildings, affordable_housing, liquor_stores
         '''
 
         if not threshold:
@@ -190,14 +190,13 @@ class malts_thresholder:
 
         self.treatment_threshold = threshold
         self.malts_df['treatment'] = (self.malts_df['structure_count'] >= self.treatment_threshold).astype(int)
-        if self.quantile_cut_proportion is not None:
-            # cut middle quantile
+        if quantile_cut is not None and self._structure in ['abandoned_buildings', 'affordable_housing', 'liquor_stores']:
+            self.quantile_cut_proportion = quantile_cut
             lower_quantile = self.malts_df['structure_count'].quantile(0.5 - self.quantile_cut_proportion, interpolation = 'lower')
             upper_quantile = self.malts_df['structure_count'].quantile(0.5 + self.quantile_cut_proportion, interpolation = 'higher')
-            self.malts_df = self.malts_df[(self.malts_df['structure_count'] <= lower_quantile) | 
-                                          (self.malts_df['structure_count'] >= upper_quantile)]
+            self.malts_df = self.malts_df[(self.malts_df['structure_count'] <= lower_quantile) | (self.malts_df['structure_count'] >= upper_quantile)]
+            self.malts_df.reset_index(drop = True, inplace = True)
         self._malts_columns = self.malts_df.columns.drop(['tract_id', 'structure_count', 'centroid'], errors = 'ignore') 
-            
 
     def _set_radii(self) -> None:
         '''
@@ -322,7 +321,6 @@ class malts_thresholder:
             self.m_opt = np.add(self.m_opt, m.M_opt.to_numpy().flatten())
 
         for i in range(n_splits*n_repeats):
-
             # Contruct match group matrix 
             mg_i = mg_list[i]
             for a in mg_i.index:
@@ -349,10 +347,10 @@ class malts_thresholder:
         self.cate_ests = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
                                      columns = [*range(self._radii.shape[0])] + ['diameter'], 
                                      index = self.malts_df.index)
-        self._treatment_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
+        self.treatment_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
                                      columns = [*range(self._radii.shape[0])] + ['diameter'], 
                                      index = self.malts_df.index)
-        self._control_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
+        self.control_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
                                      columns = [*range(self._radii.shape[0])] + ['diameter'], 
                                      index = self.malts_df.index)
 
@@ -374,10 +372,10 @@ class malts_thresholder:
                     yc = np.mean(mgC_Y)
                     self.cate_ests.loc[idx][i] = yt - yc
                     self.cate_ests.loc[idx]['diameter'] = diameter
-                    self._treatment_results.loc[idx][i] = yt
-                    self._treatment_results.loc[idx]['diameter'] = diameter
-                    self._control_results.loc[idx][i] = yc
-                    self._control_results.loc[idx]['diameter'] = diameter
+                    self.treatment_results.loc[idx][i] = yt
+                    self.treatment_results.loc[idx]['diameter'] = diameter
+                    self.control_results.loc[idx][i] = yc
+                    self.control_results.loc[idx]['diameter'] = diameter
             
             if model == 'linear': 
                 for i in range(self._radii.shape[0]):
@@ -386,10 +384,10 @@ class malts_thresholder:
                     yc = Ridge().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
                     self.cate_ests.loc[idx]['diameter'] = diameter
-                    self._treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
-                    self._treatment_results.loc[idx]['diameter'] = diameter
-                    self._control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
-                    self._control_results.loc[idx]['diameter'] = diameter
+                    self.treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
+                    self.treatment_results.loc[idx]['diameter'] = diameter
+                    self.control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
+                    self.control_results.loc[idx]['diameter'] = diameter
 
             if model == 'rf': 
                 for i in range(self._radii.shape[0]):
@@ -398,10 +396,10 @@ class malts_thresholder:
                     yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
                     self.cate_ests.loc[idx]['diameter'] = diameter
-                    self._treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
-                    self._treatment_results.loc[idx]['diameter'] = diameter
-                    self._control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
-                    self._control_results.loc[idx]['diameter'] = diameter
+                    self.treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
+                    self.treatment_results.loc[idx]['diameter'] = diameter
+                    self.control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
+                    self.control_results.loc[idx]['diameter'] = diameter
 
         self.default_max_diameter = self.cate_ests['diameter'].mean() + 2*self.cate_ests['diameter'].std()
     
@@ -420,8 +418,8 @@ class malts_thresholder:
             print(f'Dropping {n_rows} groups at threshold {round(self.max_diamater, 3)}')
 
         self.pruned_cate_ests = self.cate_ests.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
-        self._pruned_treatment_results = self._treatment_results.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
-        self._pruned_control_results = self._control_results.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
+        self.pruned_treatment_results = self.treatment_results.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
+        self.pruned_control_results = self.control_results.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
     
     def visualize_match_groups(self, r, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
         '''
@@ -530,10 +528,10 @@ class malts_thresholder:
 
         if prune: 
             self.pruned_cate_ests.to_csv(fpath + '_cate.csv', index = False)
-            self._pruned_treatment_results.to_csv(fpath + '_treatment.csv', index = False)
-            self._pruned_control_results.to_csv(fpath + '_control.csv', index = False)
+            self.pruned_treatment_results.to_csv(fpath + '_treatment.csv', index = False)
+            self.pruned_control_results.to_csv(fpath + '_control.csv', index = False)
 
         else: 
             self.cate_ests.to_csv(fpath + '_cate.csv', index = False)
-            self._treatment_results.to_csv(fpath + '_treatment.csv', index = False)
-            self._control_results.to_csv(fpath + '_control.csv', index = False)
+            self.treatment_results.to_csv(fpath + '_treatment.csv', index = False)
+            self.control_results.to_csv(fpath + '_control.csv', index = False)
