@@ -42,7 +42,9 @@ class pacmap_thresholder:
             'libraries': 'nyc_libraries.csv',
             'liquor_stores': 'nyc_active_liquor_licenses.csv',
             'public_schools': 'nyc_public_schools.csv',
-            'subway_stations': 'nyc_subway_stations.csv'
+            'subway_stations': 'nyc_subway_stations.csv',
+            'restaurants': 'nyc_restaurant_inspections.csv',
+            'grocery_stores': 'nyc_retail_food_stores.csv'
         }
 
         # Structures 
@@ -58,6 +60,7 @@ class pacmap_thresholder:
         # Treatment
         self.default_treatment_threshold = None # Default treatment threshold
         self.treatment_threshold = None # Treatment threshold, either default or manually set 
+        self.quantile_cut_proportion = None # ratio to cut left and right of median
         self._dfT = None
         self._dfC = None
 
@@ -83,6 +86,10 @@ class pacmap_thresholder:
         self.tract_level_results = None # Dataframe for thresholding results in each tract
         self.cate_ests = None # Dataframe for CATE estimates
         self.pruned_cate_ests = None # Dataframe for pruned CATE estimates
+        self.treatment_results = None # Dataframe for estimated outcome under treatment
+        self.pruned_treatment_results = None
+        self.control_results = None # Dataframe for estimated outcome under control
+        self.pruned_control_results = None
 
         self._initialize_data()
         self._crime_nn = NearestNeighbors(metric = 'haversine').fit(X = self.crime_df[['lat', 'lon']]) # NearestNeighbor object for counting crimes 
@@ -174,17 +181,24 @@ class pacmap_thresholder:
         self.default_treatment_threshold = self.tract_df['structure_count'].median() # Set default treatment threshold as median (50-50)
         self._demographic_features = demographic_df.columns.drop(['tract_id'])
 
-    def set_treatment(self, threshold:int = None) -> None: 
+    def set_treatment(self, threshold:int = None, quantile_cut:float = None) -> None: 
         '''
         Label tracts as treated/untreated by structure count threshold 
+            - Option to cut middle quantiles included for dense features: abandoned_buildings, affordable_housing, liquor_stores, restaurants, grocery_stores
+            - TODO: Cut quantiles around any threshold
         '''
 
         if not threshold:
-            self.treatment_threshold = max(1, self.default_treatment_threshold)
-        else:
-            self.treatment_threshold = threshold
+            threshold = max(1, self.default_treatment_threshold)
 
+        self.treatment_threshold = threshold
         self.tract_df['treatment'] = (self.tract_df['structure_count'] >= self.treatment_threshold).astype(int)
+        if quantile_cut is not None and self._structure in ['abandoned_buildings', 'affordable_housing', 'liquor_stores', 'restaurants', 'grocery_stores']:
+            self.quantile_cut_proportion = quantile_cut
+            lower_quantile = self.tract_df['structure_count'].quantile(0.5 - self.quantile_cut_proportion, interpolation = 'lower')
+            upper_quantile = self.tract_df['structure_count'].quantile(0.5 + self.quantile_cut_proportion, interpolation = 'higher')
+            self.tract_df = self.tract_df[(self.tract_df['structure_count'] <= lower_quantile) | (self.tract_df['structure_count'] >= upper_quantile)]
+            self.tract_df.reset_index(drop = True, inplace = True)
         self._dfT = self.tract_df[self.tract_df['treatment'] == 1]
         self._dfC = self.tract_df[self.tract_df['treatment'] == 0]
 
@@ -282,30 +296,12 @@ class pacmap_thresholder:
                                       index = self.tract_df.index)
 
         for idx in self.tract_df.index: 
-
             nnT = NearestNeighbors(n_neighbors = self._n_neighbors).fit(X = self._dfT[['pacmap_x', 'pacmap_y']].drop(labels = idx, errors = 'ignore'))
             nnC = NearestNeighbors(n_neighbors = self._n_neighbors).fit(X = self._dfC[['pacmap_x', 'pacmap_y']].drop(labels = idx, errors = 'ignore'))
             mgT_idxs = nnT.kneighbors(X = self.tract_df[['pacmap_x', 'pacmap_y']].loc[[idx]], return_distance = False)
             mgC_idxs = nnC.kneighbors(X = self.tract_df[['pacmap_x', 'pacmap_y']].loc[[idx]], return_distance = False)
 
             for matched_idx in np.concatenate([self._dfT.iloc[mgT_idxs.flatten()].index, self._dfC.iloc[mgC_idxs.flatten()].index]):
-                self.mg_matrix.loc[idx, matched_idx] = self.mg_matrix.loc[idx, matched_idx] + 1
-
-    def _get_random_match_groups(self) -> None:
-        '''
-        Generating random match groups 
-        '''
-
-        self.mg_matrix = pd.DataFrame(np.zeros((self.tract_df.shape[0], self.tract_df.shape[0])), 
-                                      columns = self.tract_df.index, 
-                                      index = self.tract_df.index)
-
-        for idx in self.tract_df.index: 
-
-            mgT_idxs = self._dfT.sample(n = self._n_neighbors).index
-            mgC_idxs = self._dfC.sample(n = self._n_neighbors).index
-
-            for matched_idx in np.concatenate([mgT_idxs, mgC_idxs]):
                 self.mg_matrix.loc[idx, matched_idx] = self.mg_matrix.loc[idx, matched_idx] + 1
     
     def _mg_diameter(self, unit:pd.Series, match_group:pd.DataFrame, metric:str = 'mahalanobis') -> float: 
@@ -332,18 +328,21 @@ class pacmap_thresholder:
         
         return np.max(dists)
     
-    def CATE(self, model:str = 'linear', diameter_metric:str = 'mahalanobis', random_mg = False) -> None: 
+    def CATE(self, model:str = 'linear', diameter_metric:str = 'mahalanobis') -> None: 
         '''
         Calculate CATE for all treated tracts
         '''
 
         self._create_cate_df()
-        if random_mg:
-            self._get_random_match_groups()
-        else:
-            self._get_match_groups()
+        self._get_match_groups()
 
         self.cate_ests = pd.DataFrame(np.zeros((self.tract_df.shape[0], self._radii.shape[0] + 1)), 
+                                     columns = [*range(self._radii.shape[0])] + ['diameter'], 
+                                     index = self.tract_df.index)
+        self.treatment_results = pd.DataFrame(np.zeros((self.tract_df.shape[0], self._radii.shape[0] + 1)), 
+                                     columns = [*range(self._radii.shape[0])] + ['diameter'], 
+                                     index = self.tract_df.index)
+        self.control_results = pd.DataFrame(np.zeros((self.tract_df.shape[0], self._radii.shape[0] + 1)), 
                                      columns = [*range(self._radii.shape[0])] + ['diameter'], 
                                      index = self.tract_df.index)
 
@@ -356,6 +355,7 @@ class pacmap_thresholder:
             mg = self.tract_level_results.loc[matched_idxs]
             mgT, mgC = mg[mg['treatment'] == 1], mg[mg['treatment'] == 0]
             mgT_X, mgC_X = mgT[self._demographic_features], mgC[self._demographic_features]
+            diameter = self._mg_diameter(unit = t[self._demographic_features], match_group = mg[self._demographic_features], metric = diameter_metric)
 
             if model == 'mean': 
                 for i in range(self._radii.shape[0]):
@@ -363,9 +363,8 @@ class pacmap_thresholder:
                     yt = np.mean(mgT_Y)
                     yc = np.mean(mgC_Y)
                     self.cate_ests.loc[idx, i] = yt - yc
-                    self.cate_ests.loc[idx, 'diameter'] = self._mg_diameter(unit = t[self._demographic_features], 
-                                                                            match_group = mg[self._demographic_features], 
-                                                                            metric = diameter_metric)
+                    self.treatment_results.loc[idx, i] = yt
+                    self.control_results.loc[idx, i] = yc
             
             if model == 'linear': 
                 for i in range(self._radii.shape[0]):
@@ -373,9 +372,8 @@ class pacmap_thresholder:
                     yt = Ridge().fit(X = mgT_X, y = mgT_Y)
                     yc = Ridge().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx, i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx, 'diameter'] = self._mg_diameter(unit = t[self._demographic_features], 
-                                                                            match_group = mg[self._demographic_features], 
-                                                                            metric = diameter_metric)
+                    self.treatment_results.loc[idx, i] = yt.predict(t[self._demographic_features])[0]
+                    self.control_results.loc[idx, i] = yc.predict(t[self._demographic_features])[0]
 
             if model == 'rf': 
                 for i in range(self._radii.shape[0]):
@@ -383,9 +381,12 @@ class pacmap_thresholder:
                     yt = RandomForestRegressor().fit(X = mgT_X, y = mgT_Y)
                     yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
                     self.cate_ests.loc[idx, i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx, 'diameter'] = self._mg_diameter(unit = t[self._demographic_features], 
-                                                                            match_group = mg[self._demographic_features], 
-                                                                            metric = diameter_metric)
+                    self.treatment_results.loc[idx, i] = yt.predict(t[self._demographic_features])[0]
+                    self.control_results.loc[idx, i] = yc.predict(t[self._demographic_features])[0]
+                    
+            self.cate_ests.loc[idx, 'diameter'] = diameter
+            self.treatment_results.loc[idx, 'diameter'] = diameter
+            self.control_results.loc[idx, 'diameter'] = diameter
 
         self.default_max_diameter = self.cate_ests['diameter'].mean() + 2*self.cate_ests['diameter'].std()
     
@@ -502,4 +503,21 @@ class pacmap_thresholder:
             ax.set_title(f'Unpruned Radial Crime Density, {self._structure} {self._year}')
 
         return fig
+    
+    def save_tables(self, path = '', prune = False) -> None: 
+        '''
+        Save dataframes with CATE estimates
+        '''
+
+        fpath = path + f'{self._structure}_{self._year}'
+
+        if prune: 
+            self.pruned_cate_ests.to_csv(fpath + '_cate.csv', index = False)
+            self.pruned_treatment_results.to_csv(fpath + '_treatment.csv', index = False)
+            self.pruned_control_results.to_csv(fpath + '_control.csv', index = False)
+
+        else: 
+            self.cate_ests.to_csv(fpath + '_cate.csv', index = False)
+            self.treatment_results.to_csv(fpath + '_treatment.csv', index = False)
+            self.control_results.to_csv(fpath + '_control.csv', index = False)
 

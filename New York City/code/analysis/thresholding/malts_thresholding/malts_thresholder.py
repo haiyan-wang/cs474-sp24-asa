@@ -43,7 +43,9 @@ class malts_thresholder:
             'libraries': 'nyc_libraries.csv',
             'liquor_stores': 'nyc_active_liquor_licenses.csv',
             'public_schools': 'nyc_public_schools.csv',
-            'subway_stations': 'nyc_subway_stations.csv'
+            'subway_stations': 'nyc_subway_stations.csv',
+            'restaurants': 'nyc_restaurant_inspections.csv',
+            'grocery_stores': 'nyc_retail_food_stores.csv'
         }
 
         # Structures 
@@ -58,7 +60,7 @@ class malts_thresholder:
         # Treatment
         self.default_treatment_threshold = None # Default treatment threshold
         self.treatment_threshold = None # Treatment threshold, either default or manually set
-        self.quantile_cut_proportion = None # ratio to cut left and right of median
+        self.quantile_cut_proportion = None # Ratio to cut left and right of median
 
         # MALTS parameters
         self._malts_columns = None # Demographic features, treatment indicator, and outcome columns
@@ -182,7 +184,8 @@ class malts_thresholder:
     def set_treatment(self, threshold:int = None, quantile_cut:float = None) -> None: 
         '''
         Label tracts as treated/untreated by structure count threshold
-            - Option to cut middle quantiles included for dense features: abandoned_buildings, affordable_housing, liquor_stores
+            - Option to cut middle quantiles included for dense features: abandoned_buildings, affordable_housing, liquor_stores, restaurants, grocery_stores
+            - TODO: Cut quantiles around any threshold
         '''
 
         if not threshold:
@@ -190,7 +193,7 @@ class malts_thresholder:
 
         self.treatment_threshold = threshold
         self.malts_df['treatment'] = (self.malts_df['structure_count'] >= self.treatment_threshold).astype(int)
-        if quantile_cut is not None and self._structure in ['abandoned_buildings', 'affordable_housing', 'liquor_stores']:
+        if quantile_cut is not None and self._structure in ['abandoned_buildings', 'affordable_housing', 'liquor_stores', 'restaurants', 'grocery_stores']:
             self.quantile_cut_proportion = quantile_cut
             lower_quantile = self.malts_df['structure_count'].quantile(0.5 - self.quantile_cut_proportion, interpolation = 'lower')
             upper_quantile = self.malts_df['structure_count'].quantile(0.5 + self.quantile_cut_proportion, interpolation = 'higher')
@@ -370,36 +373,31 @@ class malts_thresholder:
                     mgT_Y, mgC_Y = mgT[i], mgC[i]
                     yt = np.mean(mgT_Y)
                     yc = np.mean(mgC_Y)
-                    self.cate_ests.loc[idx][i] = yt - yc
-                    self.cate_ests.loc[idx]['diameter'] = diameter
-                    self.treatment_results.loc[idx][i] = yt
-                    self.treatment_results.loc[idx]['diameter'] = diameter
-                    self.control_results.loc[idx][i] = yc
-                    self.control_results.loc[idx]['diameter'] = diameter
+                    self.cate_ests.loc[idx, i] = yt - yc
+                    self.treatment_results.loc[idx, i] = yt
+                    self.control_results.loc[idx, i] = yc
             
             if model == 'linear': 
                 for i in range(self._radii.shape[0]):
                     mgT_Y, mgC_Y = mgT[i], mgC[i]
                     yt = Ridge().fit(X = mgT_X, y = mgT_Y)
                     yc = Ridge().fit(X = mgC_X, y = mgC_Y)
-                    self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx]['diameter'] = diameter
-                    self.treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
-                    self.treatment_results.loc[idx]['diameter'] = diameter
-                    self.control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
-                    self.control_results.loc[idx]['diameter'] = diameter
+                    self.cate_ests.loc[idx, i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
+                    self.treatment_results.loc[idx, i] = yt.predict(t[self._demographic_features])[0]
+                    self.control_results.loc[idx, i] = yc.predict(t[self._demographic_features])[0]
 
             if model == 'rf': 
                 for i in range(self._radii.shape[0]):
                     mgT_Y, mgC_Y = mgT[i], mgC[i]
                     yt = RandomForestRegressor().fit(X = mgT_X, y = mgT_Y)
                     yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
-                    self.cate_ests.loc[idx][i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.cate_ests.loc[idx]['diameter'] = diameter
-                    self.treatment_results.loc[idx][i] = yt.predict(t[self._demographic_features])[0]
-                    self.treatment_results.loc[idx]['diameter'] = diameter
-                    self.control_results.loc[idx][i] = yc.predict(t[self._demographic_features])[0]
-                    self.control_results.loc[idx]['diameter'] = diameter
+                    self.cate_ests.loc[idx, i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
+                    self.treatment_results.loc[idx, i] = yt.predict(t[self._demographic_features])[0]
+                    self.control_results.loc[idx, i] = yc.predict(t[self._demographic_features])[0]
+
+            self.cate_ests.loc[idx]['diameter'] = diameter
+            self.treatment_results.loc[idx]['diameter'] = diameter
+            self.control_results.loc[idx]['diameter'] = diameter
 
         self.default_max_diameter = self.cate_ests['diameter'].mean() + 2*self.cate_ests['diameter'].std()
     
@@ -469,6 +467,26 @@ class malts_thresholder:
 
         return fig
     
+    def get_densities(self, prune = False) -> tuple:
+        '''
+        Return ATE at each radius 
+        '''
+
+        r_idxs = [*range(self._radii.shape[0])]
+
+        if prune: 
+            if self.pruned_cate_ests is not None:    
+                ate = self.pruned_cate_ests[r_idxs].mean()
+                ate_sem = self.pruned_cate_ests[r_idxs].sem()
+            else:
+                print('Call prune() function to prune match groups')
+                return 
+        else:
+            ate = self.cate_ests[r_idxs].mean()
+            ate_sem = self.cate_ests[r_idxs].sem()
+
+        return (ate, ate_sem)
+    
     def plot_densities(self, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
         '''
         Plot result of thresholding (CATE on density at each radius)
@@ -498,26 +516,6 @@ class malts_thresholder:
             ax.set_title(f'Unpruned Radial Crime Density, {self._structure} {self._year}')
 
         return fig
-
-    def get_densities(self, prune = False) -> tuple:
-        '''
-        Return ATE at each radius 
-        '''
-
-        r_idxs = [*range(self._radii.shape[0])]
-
-        if prune: 
-            if self.pruned_cate_ests is not None:    
-                ate = self.pruned_cate_ests[r_idxs].mean()
-                ate_sem = self.pruned_cate_ests[r_idxs].sem()
-            else:
-                print('Call prune() function to prune match groups')
-                return 
-        else:
-            ate = self.cate_ests[r_idxs].mean()
-            ate_sem = self.cate_ests[r_idxs].sem()
-
-        return (ate, ate_sem)
     
     def save_tables(self, path = '', prune = False) -> None: 
         '''
