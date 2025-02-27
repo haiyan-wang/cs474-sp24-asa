@@ -48,3 +48,4 @@
 /New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2013/QN.csv filter=lfs diff=lfs merge=lfs -text
 /New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2018/pluto_18v2_1.csv filter=lfs diff=lfs merge=lfs -text
 /New[[:space:]]York[[:space:]]City/raw_data/features/pluto/2024/pluto_24v4.csv filter=lfs diff=lfs merge=lfs -text
+/Chicago/processed_data/crime/chicago_violent_crime.csv filter=lfs diff=lfs merge=lfs -text
