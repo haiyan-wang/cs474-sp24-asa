@@ -25,17 +25,20 @@ for treatment, path in zip(treatment_names, paths):
     for year in years:
         data_filtered = new_data[new_data['date'].dt.year <= year]
         
-        if year == 2022:
-            data_grouped = data_filtered.groupby('tract_id_20').size().reset_index(name=treatment)
-        else:
-            data_grouped = data_filtered.groupby('tract_id_10').size().reset_index(name=treatment)
+        # if year == 2022:
+        #     data_grouped = data_filtered.groupby('tract_id_20').size().reset_index(name=treatment)
+        # else:
+        data_grouped = data_filtered.groupby('tract_id_10').size().reset_index(name=treatment)
         
         data_grouped['year'] = year
         
         yearly_data.append(data_grouped)
     new_set = pd.concat(yearly_data, ignore_index=True)
-    new_set['census_tract'] = new_set['tract_id_10'].combine_first(new_set['tract_id_20'])
-    new_set.drop(['tract_id_10', 'tract_id_20'], axis=1, inplace=True)
+    new_set['census_tract'] = new_set['tract_id_10']
+    # new_set['census_tract'] = new_set['tract_id_10'].combine_first(new_set['tract_id_20'])
+
+    # new_set.drop(['tract_id_10', 'tract_id_20'], axis=1, inplace=True)
+    new_set.drop(['tract_id_10'], axis=1, inplace=True)
     datasets.append(new_set)
 
 full_panel = reduce(lambda x, y: pd.merge(x, y, how = 'outer', on =['census_tract', 'year']).fillna(0), datasets)
