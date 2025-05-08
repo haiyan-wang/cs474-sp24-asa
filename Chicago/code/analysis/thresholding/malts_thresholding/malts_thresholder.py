@@ -172,7 +172,7 @@ class malts_thresholder:
         self.malts_df.fillna(value = 0, inplace = True) # Marking tracts without structure
         self.malts_df = self.malts_df.merge(crime_rate_df, on = 'tract_id', how = 'left')
         self.malts_df = self.malts_df.merge(tract_df, on = 'tract_id', how = 'left')
-        self.malts_df.dropna(inplace = True) # Drop tracts without crime rate or centroid
+        self.malts_df.dropna(inplace = True) # Drop tracts without crime rate 
         self.malts_df.rename({'date': 'structure_count'}, axis = 1, inplace = True)
         
         self.malts_df.reset_index(drop = True, inplace = True)
