@@ -134,6 +134,7 @@ def calc_var_imp(x_train, t_train, y_train, m, weight_attr,
                                         y_train[t_train == t])
             except ValueError as err:
                 setattr(m, weight_attr, np.zeros(shape=x_train.shape[1]))
+                print("all weights set to zero!")
                 warnings.warn(f'Set all weights to zero: {str(err)}')
                 if calc_scores:
                     scores[t] = 0
@@ -154,6 +155,7 @@ def calc_var_imp(x_train, t_train, y_train, m, weight_attr,
         except ValueError as err:
             setattr(m, weight_attr, np.zeros(
                 shape=x_train.shape[1] + t_dummy.shape[1]))
+            print('set all weights to zero!')
             warnings.warn(f'Set all weights to zero: {str(err)}')
             if calc_scores:
                 scores['all'] = 0
@@ -211,6 +213,9 @@ def get_match_groups(df_estimation, covariates, treatment, M, k=None,
             weights = M[t]
         else:
             weights = M
+        print('MG weights:')
+        print(weights.shape)
+        print(weights)
         this_X = weights[weights > 0] * X[:, weights > 0]
         this_dist, this_mg = get_nn(this_X, T, treatment=t, k=k)
         match_groups[t] = this_mg
@@ -226,6 +231,10 @@ def get_match_groups(df_estimation, covariates, treatment, M, k=None,
 
 def get_nn(X, T, treatment, k=None):
     """Get the k nn of a particular treatment for each sample."""
+    print(T)
+    print(treatment)
+    print(X[T==treatment].shape)
+    print(X.shape)
     nn = NearestNeighbors(n_neighbors=k, leaf_size=50, algorithm='auto',
                           metric='cityblock', n_jobs=10).fit(X[T == treatment])
     return nn.kneighbors(X, return_distance=True)
@@ -372,6 +381,10 @@ def get_model_weights(model, weight_attr, equal_weights, t_covs, t):
     if t_covs > 0:
         weights = weights[:-t_covs]
     if np.all(weights == 0):
+        print(weight_attr)
+        print(t)
+        print(t_covs)
+        print(model)
         warnings.warn(f'Model fit to treatment={t} had all zero weights.')
         return np.zeros(len(weights))
     if equal_weights:
