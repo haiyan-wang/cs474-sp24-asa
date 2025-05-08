@@ -6,16 +6,14 @@ import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns 
 import shapely
-from shapely.geometry import Point, Polygon
-# import pymalts
-import malts_src as pymalts
 
 from sklearn.model_selection import RepeatedStratifiedKFold
 from sklearn.neighbors import NearestNeighbors
 from sklearn.linear_model import Ridge
 from sklearn.ensemble import RandomForestRegressor
 
-from utils import utils
+from custom_utils import utils
+import malts_src as pymalts
 
 
 global DATA_PATH
@@ -27,6 +25,7 @@ EARTH_RADIUS = 6.371e6
 class malts_thresholder: 
 
     def __init__(self, 
+                 city:str,
                  structure:str, 
                  year:int, 
                  radius_start:int, 
@@ -36,17 +35,33 @@ class malts_thresholder:
                  n_control_samples:int) -> None:
 
         # Add structure codes and filenames as we go 
-        self._structure_filenames = {
-            'abandoned_buildings': 'chicago_vacant_buildings.csv',
-            'affordable_housing': 'chicago_affordable_housing.csv',
-            'bus_stops': 'chicago_bus_stops.csv',
-            'libraries': 'chicago_libraries.csv',
-            'liquor_stores': 'chicago_liquor_licenses.csv',
-            'public_schools': 'chicago_public_schools.csv',
-            'rail_stations': 'chicago_rail_stations.csv',
-            'restaurants': 'chicago_restaurants.csv',
-            'grocery_stores': 'chicago_grocery_stores.csv'
-        }
+        self.city = city
+        if city == 'chi':
+            self._structure_filenames = {
+                'abandoned_buildings': 'chicago_vacant_buildings.csv',
+                'affordable_housing': 'chicago_affordable_housing.csv',
+                'bus_stops': 'chicago_bus_stops.csv',
+                'libraries': 'chicago_libraries.csv',
+                'liquor_stores': 'chicago_liquor_licenses.csv',
+                'public_schools': 'chicago_public_schools.csv',
+                'rail_stations': 'chicago_rail_stations.csv',
+                'restaurants': 'chicago_restaurants.csv',
+                'grocery_stores': 'chicago_grocery_stores.csv'
+            }
+        elif city == 'nyc':
+            self._structure_filenames = {
+                'abandoned_buildings': 'nyc_abandoned_buildings.csv',
+                'affordable_housing': 'nyc_affordable_housing.csv',
+                'bus_stops': 'nyc_bus_stops.csv',
+                'libraries': 'nyc_libraries.csv',
+                'liquor_stores': 'nyc_active_liquor_licenses.csv',
+                'public_schools': 'nyc_public_schools.csv',
+                'subway_stations': 'nyc_subway_stations.csv',
+                'restaurants': 'nyc_restaurant_inspections.csv',
+                'grocery_stores': 'nyc_retail_food_stores.csv'
+            }
+        else: 
+            print('City required: Chicago (chi) or New York City (nyc)')
 
         # Structures 
         self._structure = structure
@@ -85,7 +100,7 @@ class malts_thresholder:
         self._n_control_samples = n_control_samples # Number of randomly sampled control points per tract
 
         # Results
-        self.tract_level_results = None
+        self.tract_level_results = None # Store thresholding results
         self.cate_ests = None # Dataframe for CATE estimates
         self.pruned_cate_ests = None # Dataframe for pruned CATE estimates
         self.treatment_results = None # Dataframe for estimated outcome under treatment
@@ -106,8 +121,13 @@ class malts_thresholder:
             - tract_df: tract geometries, IDs, centroids
         '''
 
-        self.crime_df = pd.read_csv(DATA_PATH + 'crime/chicago_violent_crime.csv', usecols = ['date', 'lat', 'lon'])
-        self.crime_df['date'] = pd.to_datetime(self.crime_df['date'], format = '%Y')
+        if self.city == 'chi':
+            self.crime_df = pd.read_csv(DATA_PATH + 'crime/chicago_violent_crime.csv', usecols = ['date', 'lat', 'lon'])
+            self.crime_df['date'] = pd.to_datetime(self.crime_df['date'], format = '%Y')
+        else:
+            self.crime_df = pd.read_csv(DATA_PATH + 'crime/nypd_complaints.csv', usecols = ['date', 'lat', 'lon'])
+            self.crime_df['date'] = pd.to_datetime(self.crime_df['date'], format = '%m/%d/%Y')
+
         self.crime_df['lat'] = utils.deg_to_rad(self.crime_df['lat'])
         self.crime_df['lon'] = utils.deg_to_rad(self.crime_df['lon'])
 
@@ -155,7 +175,9 @@ class malts_thresholder:
             crime_rate_df = pd.read_csv(DATA_PATH + 'crime/crime22_tractlevel.csv', usecols = ['tract_id', 'crime_rate']) 
 
             tract_df = gpd.read_file(DATA_PATH + 'census_boundaries/census_tract_boundaries_2020.json') 
-        
+            if self.city == 'nyc':
+                tract_df['tract_id'] = '1400000US' + tract_df['GEOID'].astype(str)
+
         else: 
             print('Year must be 2012, 2017, or 2022')
             return
@@ -172,19 +194,18 @@ class malts_thresholder:
         self.malts_df.fillna(value = 0, inplace = True) # Marking tracts without structure
         self.malts_df = self.malts_df.merge(crime_rate_df, on = 'tract_id', how = 'left')
         self.malts_df = self.malts_df.merge(tract_df, on = 'tract_id', how = 'left')
-        self.malts_df.dropna(inplace = True) # Drop tracts without crime rate 
+        self.malts_df.dropna(inplace = True) # Drop tracts without crime rate or centroid
         self.malts_df.rename({'date': 'structure_count'}, axis = 1, inplace = True)
         
         self.malts_df.reset_index(drop = True, inplace = True)
 
         self.default_treatment_threshold = self.malts_df['structure_count'].median() # Set default treatment threshold as median (50-50)
-        self._demographic_features = self.malts_df.columns.drop(['tract_id', 'structure_count', 'crime_rate', 'treatment', 'centroid'], errors = 'ignore')
+        self._demographic_features = self.malts_df.columns.drop(['tract_id', 'structure_count', 'crime_rate', 'centroid'], errors = 'ignore')
 
     def set_treatment(self, threshold:int = None, quantile_cut:float = None) -> None: 
         '''
         Label tracts as treated/untreated by structure count threshold
             - Option to cut middle quantiles included for dense features: abandoned_buildings, affordable_housing, liquor_stores, restaurants, grocery_stores
-            - TODO: Cut quantiles around any threshold
         '''
 
         if not threshold:
@@ -339,6 +360,41 @@ class malts_thresholder:
         s = ((mg.to_numpy() - unit.to_numpy()) * self.m_opt)**2
         dists = np.sum(s, axis = 1)
         return np.max(np.sqrt(dists))
+    
+    @staticmethod
+    def ridge_variance(ridge_estimator, X_train, y_train, x_test) -> float:
+        '''
+        Variance of ridge estimator
+        '''
+        
+        X = np.asarray(X_train)
+        y = np.asarray(y_train)
+        x_test = np.atleast_2d(x_test)
+
+        l = ridge_estimator.alpha # regularization coefficient
+        n, p = X.shape
+
+        XtX = X.T @ X # X^TX
+        XtX_l_inv = np.linalg.inv(XtX + l*np.eye(p)) # (X^TX + lI)^{-1}
+        y_pred_train = ridge_estimator.predict(X)
+        residuals = y - y_pred_train
+        df = n - np.trace(X @ XtX_l_inv @ X.T)  # effective degrees of freedom
+        sigma2_est = (residuals @ residuals) / df # squared residuals / n - df
+
+        A = XtX_l_inv @ XtX @ XtX_l_inv
+        var_pred = sigma2_est * (x_test @ A @ x_test.T)
+
+        return var_pred.item()
+    
+    @staticmethod
+    def rf_variance(rf_estimator, x_test) -> float:
+        '''
+        Variance of random forest estimator (approximated by variance of estimators in ensemble)
+        '''
+        
+        y_pred = np.array([tree.predict(x_test) for tree in rf_estimator.estimators_])
+
+        return np.var(y_pred, axis = 0)
 
     def CATE(self, model:str = 'linear') -> None: 
         '''
@@ -346,57 +402,73 @@ class malts_thresholder:
         '''
 
         self._create_cate_df() 
-        self.cate_ests = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
-                                     columns = [*range(self._radii.shape[0])] + ['diameter'], 
+        self.cate_ests = pd.DataFrame(np.zeros((self.malts_df.shape[0], 2*self._radii.shape[0] + 1)), 
+                                     columns = [*range(self._radii.shape[0])] + ['diameter'] + [f'var_{i}' for i in range(self._radii.shape[0])], 
                                      index = self.malts_df.index)
-        self.treatment_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
-                                     columns = [*range(self._radii.shape[0])] + ['diameter'], 
+        self.treatment_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], 2*self._radii.shape[0] + 1)), 
+                                     columns = [*range(self._radii.shape[0])] + ['diameter'] + [f'var_{i}' for i in range(self._radii.shape[0])], 
                                      index = self.malts_df.index)
-        self.control_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], self._radii.shape[0] + 1)), 
-                                     columns = [*range(self._radii.shape[0])] + ['diameter'], 
+        self.control_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], 2*self._radii.shape[0] + 1)), 
+                                     columns = [*range(self._radii.shape[0])] + ['diameter'] + [f'var_{i}' for i in range(self._radii.shape[0])], 
                                      index = self.malts_df.index)
 
         for idx in self.malts_mg_matrix.index: 
         
             t = self.tract_level_results.loc[[idx]]
+            x = t[self._demographic_features]
             
             # Match group
             matched_idxs = np.nonzero(self.malts_mg_matrix.loc[idx])
             mg = self.tract_level_results.loc[matched_idxs]
             mgT, mgC = mg[mg['treatment'] == 1], mg[mg['treatment'] == 0]
             mgT_X, mgC_X = mgT[self._demographic_features], mgC[self._demographic_features]
-            diameter = self._mg_diameter(t[self._demographic_features], mg[self._demographic_features])
+            diameter = self._mg_diameter(x, mg[self._demographic_features])
 
             if model == 'mean': 
                 for i in range(self._radii.shape[0]):
                     mgT_Y, mgC_Y = mgT[i], mgC[i]
                     yt = np.mean(mgT_Y)
                     yc = np.mean(mgC_Y)
+                    yt_var = np.var(mgT_Y)
+                    yc_var = np.var(mgC_Y)
                     self.cate_ests.loc[idx, i] = yt - yc
+                    self.cate_ests.loc[idx, f'var_{i}'] = yt_var + yc_var
                     self.treatment_results.loc[idx, i] = yt
+                    self.treatment_results.loc[idx, f'var_{i}'] = yt_var
                     self.control_results.loc[idx, i] = yc
+                    self.control_results.loc[idx, f'var_{i}'] = yc_var
             
             if model == 'linear': 
                 for i in range(self._radii.shape[0]):
                     mgT_Y, mgC_Y = mgT[i], mgC[i]
                     yt = Ridge().fit(X = mgT_X, y = mgT_Y)
                     yc = Ridge().fit(X = mgC_X, y = mgC_Y)
-                    self.cate_ests.loc[idx, i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.treatment_results.loc[idx, i] = yt.predict(t[self._demographic_features])[0]
-                    self.control_results.loc[idx, i] = yc.predict(t[self._demographic_features])[0]
+                    yt_var = malts_thresholder.ridge_variance(yt, mgT_X, mgT_Y, x)
+                    yc_var = malts_thresholder.ridge_variance(yc, mgC_X, mgC_Y, x)
+                    self.cate_ests.loc[idx, i] = yt.predict(x)[0] - yc.predict(x)[0]
+                    self.cate_ests.loc[idx, f'var_{i}'] = yt_var + yc_var
+                    self.treatment_results.loc[idx, i] = yt.predict(x)[0]
+                    self.treatment_results.loc[idx, f'var_{i}'] = yt_var
+                    self.control_results.loc[idx, i] = yc.predict(x)[0]
+                    self.control_results.loc[idx, f'var_{i}'] = yc_var
 
             if model == 'rf': 
                 for i in range(self._radii.shape[0]):
                     mgT_Y, mgC_Y = mgT[i], mgC[i]
                     yt = RandomForestRegressor().fit(X = mgT_X, y = mgT_Y)
                     yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
-                    self.cate_ests.loc[idx, i] = yt.predict(t[self._demographic_features])[0] - yc.predict(t[self._demographic_features])[0]
-                    self.treatment_results.loc[idx, i] = yt.predict(t[self._demographic_features])[0]
-                    self.control_results.loc[idx, i] = yc.predict(t[self._demographic_features])[0]
+                    yt_var = malts_thresholder.rf_variance(yt, x)
+                    yc_var = malts_thresholder.rf_variance(yc, x)
+                    self.cate_ests.loc[idx, i] = yt.predict(x)[0] - yc.predict(x)[0]
+                    self.cate_ests.loc[idx, 'var'] = yt_var + yc_var
+                    self.treatment_results.loc[idx, i] = yt.predict(x)[0]
+                    self.treatment_results.loc[idx, 'var'] = yt_var
+                    self.control_results.loc[idx, i] = yc.predict(x)[0]
+                    self.control_results.loc[idx, 'var'] = yc_var
 
-            self.cate_ests.loc[idx]['diameter'] = diameter
-            self.treatment_results.loc[idx]['diameter'] = diameter
-            self.control_results.loc[idx]['diameter'] = diameter
+            self.cate_ests.loc[idx, 'diameter'] = diameter
+            self.treatment_results.loc[idx, 'diameter'] = diameter
+            self.control_results.loc[idx, 'diameter'] = diameter
 
         self.default_max_diameter = self.cate_ests['diameter'].mean() + 2*self.cate_ests['diameter'].std()
     
@@ -431,7 +503,7 @@ class malts_thresholder:
             if self.pruned_cate_ests is not None:    
                 fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests[r], s = 5)
                 ax.axvline(self.max_diamater, c = 'black')
-                ax.set_title(f'Match Groups with Prune Threshold, {self._structure} {self._year}')
+                ax.set_title(f'Pruned R{r} Match Groups, {self._structure} {self._year}')
             else:
                 print('Call prune() function to prune match groups')
                 return 

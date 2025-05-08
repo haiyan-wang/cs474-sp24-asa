@@ -1,18 +1,13 @@
-import pandas as pd 
-import numpy as np 
 import matplotlib.pyplot as plt
 import math
 
 import geopandas as gpd
-from shapely.geometry import Point, Polygon
-
+from shapely.geometry import Point
 
 
 # Constants
 global EARTH_RADIUS
 EARTH_RADIUS = 6.371e6
-
-
 
 class utils:
 
