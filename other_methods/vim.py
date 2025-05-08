@@ -150,6 +150,14 @@ class VIM_CF:
                 equal_weights=equal_weights, metalearner=metalearner,
                 calc_scores=save_scores)
             self.M_list.append(np.copy(final_m))
+            if np.all(final_m ==0):
+                print('final_m all zeros!')
+                print(df_train[self.covariates]) 
+                print(df_train[self.treatment])
+                print(df_train[self.outcome])
+            print('final_m, scores:')
+            print(final_m)
+            print(scores)
             if save_scores:
                 self.model_scores.append(scores)
             m = clone(m)
