@@ -22,6 +22,18 @@ DATA_PATH = '../../../../processed_data/'
 global EARTH_RADIUS
 EARTH_RADIUS = 6.371e6
 
+global STRUCTURES, COVARIATES
+STRUCTURES = set(['abandoned_buildings_count', 
+              'bus_stops_count', 'subway_stations_count', 'rail_stations_count',
+              'libraries_count', 'public_schools_count', 
+              'restaurants_count', 'grocery_stores_count'])
+COVARIATES = ['total_pop', 'male_pop', 'female_pop', 'pop_density', 'num_households', 
+                'white_pop', 'black_pop', 'nat_pop', 'asian_pop', 'mixed_pop', 'other_pop', 
+                'no_highschool', 'highschool', 'undergrad', 'postgrad', 
+                'in_labor', 'unemployed', 'median_income', 'poverty', 
+                'male_never_married', 'male_married', 'male_divorced', 'female_never_married', 'female_married', 'female_divorced', 
+                'm_juv', 'm_ad', 'm_eld', 'f_juv', 'f_ad', 'f_eld'] # Matched covariates
+
 class malts_thresholder: 
 
     def __init__(self, 
@@ -33,8 +45,18 @@ class malts_thresholder:
                  n_radii:int, 
                  control_sample_radius:float, 
                  n_control_samples:int) -> None:
+        '''
+        Settings: 
+            city: 
+                'chi', 'nyc'
+            structure: 
+                'abandoned_buildings', 'rail_stations' (chi only), 'subway_stations' (nyc only), 
+                'bus_stops', 'public_schools', 'libraries', 'grocery_stores', 'restaurants'
+            year: 
+                2012, 2017, 2022
+        '''
 
-        # Add structure codes and filenames as we go 
+        # Data
         self.city = city
         if city == 'chi':
             self._structure_filenames = {
@@ -115,7 +137,7 @@ class malts_thresholder:
     def _initialize_data(self) -> None:
         '''
         Construct dataframes
-            - malts_df: demographic data, crime rate, and structure count
+            - malts_df: demographic data, crime rate, structure count, tract centroid
             - structure_df: structure date, coordinates, tract ID
             - crime_df: crime dates and coordinates
             - tract_df: tract geometries, IDs, centroids
@@ -282,9 +304,10 @@ class malts_thresholder:
             - Average crime density at each radius (around features for treated tracts or around control points for untreated tracts)
         '''
 
+        control_tracts = set(self.malts_df[self.malts_df['treatment'] == 0]['tract_id'])
         control_res = pd.DataFrame() # Dataframe of all control tracts and average crime density at each radius for each tract
-        for _, row in self.malts_df[self.malts_df['treatment'] == 0][['tract_id', 'centroid']].iterrows(): # Get tract_id and centroids of all control tracts
-            tract_id, point = row['tract_id'], row['centroid']
+        for tract_id in control_tracts: # Get tract_id and centroids of all control tracts
+            point = self.malts_df.loc[self.malts_df['tract_id'] == tract_id]
             sampled_points = self._random_sample(center = point, radius = self._control_sample_radius) # Random sample of points in each control tract
             tract_res = self._intervaled_crime_density(sampled_points) # Thresholding treatment, averaged over all sampled points in a tract
             tract_res['tract_id'] = tract_id # Adding tract_id
@@ -292,10 +315,9 @@ class malts_thresholder:
             control_res = pd.concat(objs = [control_res, tract_res], ignore_index = True)
 
         treated_tracts = set(self.malts_df[self.malts_df['treatment'] == 1]['tract_id'])
-        structures = self.structure_df[self.structure_df['tract_id'].isin(treated_tracts)] # All structures in treated tracts
         treatment_res = pd.DataFrame() # Dataframe of all treated tracts and average crime density around all structures at each radius for each tract
         for tract_id in treated_tracts: 
-            structure_coords = structures[structures['tract_id'] == tract_id][['lat', 'lon']] # Dataframe of coordinates of structures in a given treated tract
+            structure_coords = self.structure_df[self.structure_df['tract_id'] == tract_id][['lat', 'lon']] # Dataframe of coordinates of structures in a given treated tract
             tract_res = self._intervaled_crime_density(structure_coords) # Thresholding treatment, averaged over all structures in a tract
             tract_res['tract_id'] = tract_id
             tract_res = pd.DataFrame(tract_res).transpose()
@@ -402,20 +424,22 @@ class malts_thresholder:
         '''
 
         self._create_cate_df() 
-        self.cate_ests = pd.DataFrame(np.zeros((self.malts_df.shape[0], 2*self._radii.shape[0] + 1)), 
-                                     columns = [*range(self._radii.shape[0])] + ['diameter'] + [f'var_{i}' for i in range(self._radii.shape[0])], 
+        res_cols = ['tract_id'] + [*range(self._radii.shape[0])] + [f'var_{i}' for i in range(self._radii.shape[0])] + ['diameter']
+        self.cate_ests = pd.DataFrame(np.zeros((self.malts_df.shape[0], len(res_cols))), 
+                                     columns = res_cols, 
                                      index = self.malts_df.index)
-        self.treatment_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], 2*self._radii.shape[0] + 1)), 
-                                     columns = [*range(self._radii.shape[0])] + ['diameter'] + [f'var_{i}' for i in range(self._radii.shape[0])], 
+        self.treatment_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], len(res_cols))), 
+                                     columns = res_cols, 
                                      index = self.malts_df.index)
-        self.control_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], 2*self._radii.shape[0] + 1)), 
-                                     columns = [*range(self._radii.shape[0])] + ['diameter'] + [f'var_{i}' for i in range(self._radii.shape[0])], 
+        self.control_results = pd.DataFrame(np.zeros((self.malts_df.shape[0], len(res_cols))), 
+                                     columns = res_cols, 
                                      index = self.malts_df.index)
 
         for idx in self.malts_mg_matrix.index: 
         
             t = self.tract_level_results.loc[[idx]]
             x = t[self._demographic_features]
+            xid = t['tract_id']
             
             # Match group
             matched_idxs = np.nonzero(self.malts_mg_matrix.loc[idx])
@@ -431,6 +455,7 @@ class malts_thresholder:
                     yc = np.mean(mgC_Y)
                     yt_var = np.var(mgT_Y)
                     yc_var = np.var(mgC_Y)
+                    self.cate_ests.loc[idx, 'tract_id'] = xid
                     self.cate_ests.loc[idx, i] = yt - yc
                     self.cate_ests.loc[idx, f'var_{i}'] = yt_var + yc_var
                     self.treatment_results.loc[idx, i] = yt
@@ -445,6 +470,7 @@ class malts_thresholder:
                     yc = Ridge().fit(X = mgC_X, y = mgC_Y)
                     yt_var = malts_thresholder.ridge_variance(yt, mgT_X, mgT_Y, x)
                     yc_var = malts_thresholder.ridge_variance(yc, mgC_X, mgC_Y, x)
+                    self.cate_ests.loc[idx, 'tract_id'] = xid
                     self.cate_ests.loc[idx, i] = yt.predict(x)[0] - yc.predict(x)[0]
                     self.cate_ests.loc[idx, f'var_{i}'] = yt_var + yc_var
                     self.treatment_results.loc[idx, i] = yt.predict(x)[0]
@@ -459,6 +485,7 @@ class malts_thresholder:
                     yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
                     yt_var = malts_thresholder.rf_variance(yt, x)
                     yc_var = malts_thresholder.rf_variance(yc, x)
+                    self.cate_ests.loc[idx, 'tract_id'] = xid
                     self.cate_ests.loc[idx, i] = yt.predict(x)[0] - yc.predict(x)[0]
                     self.cate_ests.loc[idx, 'var'] = yt_var + yc_var
                     self.treatment_results.loc[idx, i] = yt.predict(x)[0]

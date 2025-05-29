@@ -268,7 +268,7 @@ class malts_mf:
         for est_idx, train_idx in gen_skf:
             df_train = data.iloc[train_idx]
             df_est = data.iloc[est_idx]
-            m = malts( outcome, treatment, data=df_train, discrete=discrete, C=self.C, k=self.k_tr, reweight=self.reweight )
+            m = malts(outcome, treatment, data=df_train, discrete=discrete, C=self.C, k=self.k_tr, reweight=self.reweight)
             m.fit()
             self.M_opt_list.append(m.M_opt)
             mg = m.get_matched_groups(df_est,k_est)

@@ -1,168 +1,95 @@
 import pandas as pd 
-import geopandas as gpd
 import numpy as np 
-import math
 import matplotlib
 import matplotlib.pyplot as plt
 import seaborn as sns 
-import shapely
 
 from sklearn.model_selection import RepeatedStratifiedKFold
-from sklearn.neighbors import NearestNeighbors
 from sklearn.linear_model import Ridge
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 
-from custom_utils import utils
 import malts_src as pymalts
 
 
 global DATA_PATH
 DATA_PATH = '../../../../processed_data/'
 
-global EARTH_RADIUS
-EARTH_RADIUS = 6.371e6
+global STRUCTURES, COVARIATES
+STRUCTURES = set(['abandoned_buildings_count', 
+              'bus_stops_count', 'subway_stations_count', 'rail_stations_count',
+              'libraries_count', 'public_schools_count', 
+              'restaurants_count', 'grocery_stores_count'])
+COVARIATES = ['total_pop', 'male_pop', 'female_pop', 'pop_density', 'num_households', 
+                'white_pop', 'black_pop', 'nat_pop', 'asian_pop', 'mixed_pop', 'other_pop', 
+                'no_highschool', 'highschool', 'undergrad', 'postgrad', 
+                'in_labor', 'unemployed', 'median_income', 'poverty', 
+                'male_never_married', 'male_married', 'male_divorced', 'female_never_married', 'female_married', 'female_divorced', 
+                'm_juv', 'm_ad', 'm_eld', 'f_juv', 'f_ad', 'f_eld'] # Matched covariates
 
 class malts_tract_level:
 
     def __init__(self, 
                  city:str,
                  structure:str, 
-                 year:int) -> None:
+                 year:int,
+                 outcome:str = 'real') -> None:
+        '''
+        Settings: 
+            city: 
+                'chi', 'nyc'
+            structure: 
+                'abandoned_buildings', 'rail_stations' (chi only), 'subway_stations' (nyc only), 
+                'bus_stops', 'public_schools', 'libraries', 'grocery_stores', 'restaurants'
+            year: 
+                2012, 2017, 2022
+            outcome:
+                'real', 'perceived'
+        '''
 
-        # Add structure codes and filenames as we go 
-        self.city = city
-        if city == 'chi':
-            self._structure_filenames = {
-                'abandoned_buildings': 'chicago_vacant_buildings.csv',
-                'affordable_housing': 'chicago_affordable_housing.csv',
-                'bus_stops': 'chicago_bus_stops.csv',
-                'libraries': 'chicago_libraries.csv',
-                'liquor_stores': 'chicago_liquor_licenses.csv',
-                'public_schools': 'chicago_public_schools.csv',
-                'rail_stations': 'chicago_rail_stations.csv',
-                'restaurants': 'chicago_restaurants.csv',
-                'grocery_stores': 'chicago_grocery_stores.csv'
-            }
-        elif city == 'nyc':
-            self._structure_filenames = {
-                'abandoned_buildings': 'nyc_abandoned_buildings.csv',
-                'affordable_housing': 'nyc_affordable_housing.csv',
-                'bus_stops': 'nyc_bus_stops.csv',
-                'libraries': 'nyc_libraries.csv',
-                'liquor_stores': 'nyc_active_liquor_licenses.csv',
-                'public_schools': 'nyc_public_schools.csv',
-                'subway_stations': 'nyc_subway_stations.csv',
-                'restaurants': 'nyc_restaurant_inspections.csv',
-                'grocery_stores': 'nyc_retail_food_stores.csv'
-            }
-        else: 
-            print('City required: Chicago (chi) or New York City (nyc)')
-
-        # Structures 
-        self._structure = structure
+        # Data 
+        self._city = city 
         self._year = year 
-
-        # Data
-        self.malts_df = None # Dataframe with everything needed for MALTS
+        self._malts_df = pd.read_csv(DATA_PATH + f'malts_df_{self._year}.csv') # All required data for MALTS estimator
+        self._malts_df.dropna(ignore_index = True, inplace = True) # 476 Chicago tracts lack perceived crime data
+        self._malts_cols = None
+        self._structure = structure + '_count'
+        self._malts_df.drop(STRUCTURES.difference(set([self._structure])), axis = 1, inplace = True, errors = 'ignore')
+        if outcome == 'real': 
+            self._outcome = 'crime_rate'
+        else: 
+            self._outcome = 'perceived_crime'
 
         # Treatment
-        self.default_treatment_threshold = None # Default treatment threshold
-        self.treatment_threshold = None # Treatment threshold, either default or manually set
-        self.quantile_cut_proportion = None # Ratio to cut left and right of median
-
-        # MALTS parameters
-        self._malts_columns = None # Demographic features, treatment indicator, and outcome columns
-        self._demographic_features = None # Demographic feature columns only
+        self._default_treatment_threshold = self._malts_df[self._structure].median() # Set default treatment threshold as median (50-50)
+        self._treatment_threshold = None # Treatment threshold, either default or manually set
+        self._quantile_cut_proportion = None # Ratio to cut left and right of median
 
         # Match groups
         self.malts_mg_matrix = None # Match group matrix from cross validation 
+        self.match_threshold = None # Number of matches in cross validation to consider two units matched
         self.m_opt = None # Distance metric weights from cross validation 
-
-        # Pruning
-        self.default_max_diameter = None # Default maximum match group diameter for pruning 
-        self.max_diamater = None # Max diameter for pruning, either default or manually set 
 
         # Results
         self.cate_ests = None # Dataframe for CATE estimates
-        self.pruned_cate_ests = None # Dataframe for pruned CATE estimates
-        self.treatment_results = None # Dataframe for estimated outcome under treatment
-        self.pruned_treatment_results = None
-        self.control_results = None # Dataframe for estimated outcome under control
-        self.pruned_control_results = None
-
-        self._initialize_data()
-
-    def _initialize_data(self) -> None:
-        '''
-        Construct dataframes
-            - malts_df: demographic data, crime rate, and structure count
-            - structure_df: structure date, tract ID
-        '''
-
-        self.structure_df = pd.read_csv(DATA_PATH + f'features/{self._structure_filenames[self._structure]}', 
-                        usecols = ['date', 'tract_id_10', 'tract_id_20'])
-        self.structure_df['date'] = pd.to_datetime(self.structure_df['date'])
-
-        if self._year == 2012: 
-            self.structure_df = self.structure_df[self.structure_df['date'] < pd.Timestamp(2013, 1, 1)] # Structures in respective time period
-            self.structure_df = self.structure_df.drop('tract_id_20', axis = 1).rename({'tract_id_10': 'tract_id'}, axis = 1)
-
-            self.malts_df = pd.read_csv(DATA_PATH + 'demographics/demographics_2012p_scaled.csv') # Demographic data (mms proportions)
-
-            crime_rate_df = pd.read_csv(DATA_PATH + 'crime/crime12_tractlevel.csv', usecols = ['tract_id', 'crime_rate']) # Tract-level crime rate data
-        
-        elif self._year == 2017: 
-            self.structure_df = self.structure_df[self.structure_df['date'] < pd.Timestamp(2018, 1, 1)]
-            self.structure_df = self.structure_df.drop('tract_id_20', axis = 1).rename({'tract_id_10': 'tract_id'}, axis = 1)
-
-            self.malts_df = pd.read_csv(DATA_PATH + 'demographics/demographics_2017p_scaled.csv')
-
-            crime_rate_df = pd.read_csv(DATA_PATH + 'crime/crime17_tractlevel.csv', usecols = ['tract_id', 'crime_rate'])
-        
-        elif self._year == 2022: 
-            self.structure_df = self.structure_df[self.structure_df['date'] < pd.Timestamp(2023, 1, 1)] 
-            self.structure_df = self.structure_df.drop('tract_id_10', axis = 1).rename({'tract_id_20': 'tract_id'}, axis = 1)
-
-            self.malts_df = pd.read_csv(DATA_PATH + 'demographics/demographics_2022p_scaled.csv') 
-
-            crime_rate_df = pd.read_csv(DATA_PATH + 'crime/crime22_tractlevel.csv', usecols = ['tract_id', 'crime_rate']) 
-
-        else: 
-            print('Year must be 2012, 2017, or 2022')
-            return
-        
-        self.structure_df.reset_index(drop = True, inplace = True)
-
-        ftc = self.structure_df.groupby(by = 'tract_id').count() # Structure counts by tract
-        self.malts_df = self.malts_df.merge(ftc, on = 'tract_id', how = 'left')
-        self.malts_df.fillna(value = 0, inplace = True) # Marking tracts without structure
-        self.malts_df = self.malts_df.merge(crime_rate_df, on = 'tract_id', how = 'left')
-        self.malts_df.dropna(inplace = True) # Drop tracts without crime rate
-        self.malts_df.rename({'date': 'structure_count'}, axis = 1, inplace = True)
-        
-        self.malts_df.reset_index(drop = True, inplace = True)
-
-        self.default_treatment_threshold = self.malts_df['structure_count'].median() # Set default treatment threshold as median (50-50)
-        self._demographic_features = self.malts_df.columns.drop(['tract_id', 'structure_count', 'crime_rate'], errors = 'ignore')
 
     def set_treatment(self, threshold:int = None, quantile_cut:float = None) -> None: 
         '''
         Label tracts as treated/untreated by structure count threshold
-            - Option to cut middle quantiles included for dense features: abandoned_buildings, affordable_housing, liquor_stores, restaurants, grocery_stores
+            - Option to cut middle quantiles included for dense features: abandoned_buildings, restaurants, grocery_stores
         '''
 
         if not threshold:
-            threshold = max(1, self.default_treatment_threshold)
+            threshold = max(1, self._default_treatment_threshold)
 
-        self.treatment_threshold = threshold
-        self.malts_df['treatment'] = (self.malts_df['structure_count'] >= self.treatment_threshold).astype(int)
-        if quantile_cut is not None and self._structure in ['abandoned_buildings', 'affordable_housing', 'liquor_stores', 'restaurants', 'grocery_stores']:
-            self.quantile_cut_proportion = quantile_cut
-            lower_quantile = self.malts_df['structure_count'].quantile(0.5 - self.quantile_cut_proportion, interpolation = 'lower')
-            upper_quantile = self.malts_df['structure_count'].quantile(0.5 + self.quantile_cut_proportion, interpolation = 'higher')
-            self.malts_df = self.malts_df[(self.malts_df['structure_count'] <= lower_quantile) | (self.malts_df['structure_count'] >= upper_quantile)]
-            self.malts_df.reset_index(drop = True, inplace = True)
-        self._malts_columns = self.malts_df.columns.drop(['tract_id', 'structure_count', 'centroid'], errors = 'ignore') 
+        self._treatment_threshold = threshold
+        self._malts_df['treatment'] = (self._malts_df[self._structure] >= self._treatment_threshold).astype(int)
+        if quantile_cut is not None and self._structure in ['abandoned_buildings_count', 'restaurants_count', 'grocery_stores_count']:
+            self._quantile_cut_proportion = quantile_cut
+            lower_quantile = self._malts_df[self._structure].quantile(0.5 - self._quantile_cut_proportion, interpolation = 'lower')
+            upper_quantile = self._malts_df[self._structure].quantile(0.5 + self._quantile_cut_proportion, interpolation = 'higher')
+            self._malts_df = self._malts_df.loc[(self._malts_df[self._structure] >= lower_quantile) | (self._malts_df[self._structure] <= upper_quantile)]
+        self._malts_df.reset_index(drop = True, inplace = True)
+        self._malts_cols = COVARIATES + ['treatment', self._outcome]
 
     def fit_malts(self, 
                   discrete = [], 
@@ -171,26 +98,25 @@ class malts_tract_level:
                   k_est = 20, 
                   reweight = False,
                   n_splits = 5,
-                  n_repeats = 1) -> None:
+                  n_repeats = 2,
+                  match_threshold = 1) -> None:
         '''
         Fit MALTS model and get match groups with cross validation (from malts_mf class in pymalts source)
         '''
         
-        # Stratified cross validation to get match groups (weighted by number of times matched) and distance metric weights (averaged over folds)
         malts_skf = RepeatedStratifiedKFold(n_splits = n_splits, n_repeats = n_repeats, random_state = 42)
-        gen_skf = malts_skf.split(X = self.malts_df, y = self.malts_df['treatment'])
+        gen_skf = malts_skf.split(X = self._malts_df[self._malts_cols], y = self._malts_df['treatment'])
 
         mg_list = []
-        self.m_opt = np.zeros(len(self._demographic_features))
-        # Match group matrix
-        self.malts_mg_matrix = pd.DataFrame(np.zeros((self.malts_df.shape[0], self.malts_df.shape[0])), 
-                                     columns = self.malts_df.index, 
-                                     index = self.malts_df.index)
+        self.m_opt = np.zeros(len(COVARIATES))
+        self.malts_mg_matrix = pd.DataFrame(np.zeros((self._malts_df.shape[0], self._malts_df.shape[0])), 
+                                     columns = self._malts_df.index, 
+                                     index = self._malts_df.index)
         
         for est_idx, train_idx in gen_skf:
-            df_train = self.malts_df.iloc[train_idx][self._malts_columns]
-            df_est = self.malts_df.iloc[est_idx][self._malts_columns]
-            m = pymalts.malts(outcome = 'crime_rate', 
+            df_train = self._malts_df[self._malts_cols].iloc[train_idx]
+            df_est = self._malts_df[self._malts_cols].iloc[est_idx]
+            m = pymalts.malts(outcome = self._outcome, 
                               treatment = 'treatment', 
                               data = df_train, 
                               discrete = discrete, 
@@ -203,13 +129,13 @@ class malts_tract_level:
             self.m_opt = np.add(self.m_opt, m.M_opt.to_numpy().flatten())
 
         for i in range(n_splits*n_repeats):
-            # Contruct match group matrix 
             mg_i = mg_list[i]
             for a in mg_i.index:
-                if a[1]!=-1:
-                    self.malts_mg_matrix.loc[a[0], a[1]] = self.malts_mg_matrix.loc[a[0], a[1]] + 1
-
-        self.m_opt /= (n_splits*n_repeats) # Calculate average metric weights 
+                if a[1] != -1:
+                    self.malts_mg_matrix.at[a[0], a[1]] = self.malts_mg_matrix.at[a[0], a[1]] + 1
+            
+        self.match_threshold = max(1, match_threshold)
+        self.m_opt /= (n_splits*n_repeats)
 
     def _mg_diameter(self, unit, mg) -> float: 
         '''
@@ -219,171 +145,124 @@ class malts_tract_level:
         s = ((mg.to_numpy() - unit.to_numpy()) * self.m_opt)**2
         dists = np.sum(s, axis = 1)
         return np.max(np.sqrt(dists))
-
-    @staticmethod
-    def ridge_variance(ridge_estimator, X_train, y_train, x_test) -> float:
-        '''
-        Variance of ridge estimator
-        '''
-        
-        X = np.asarray(X_train)
-        y = np.asarray(y_train)
-        x_test = np.atleast_2d(x_test)
-
-        l = ridge_estimator.alpha # regularization coefficient
-        n, p = X.shape
-
-        XtX = X.T @ X # X^TX
-        XtX_l_inv = np.linalg.inv(XtX + l*np.eye(p)) # (X^TX + lI)^{-1}
-        y_pred_train = ridge_estimator.predict(X)
-        residuals = y - y_pred_train
-        df = n - np.trace(X @ XtX_l_inv @ X.T)  # effective degrees of freedom
-        sigma2_est = (residuals @ residuals) / df # squared residuals / n - df
-
-        A = XtX_l_inv @ XtX @ XtX_l_inv
-        var_pred = sigma2_est * (x_test @ A @ x_test.T)
-
-        return var_pred.item()
     
-    @staticmethod
-    def rf_variance(rf_estimator, x_test) -> float:
+    def _malts_variance(self) -> np.ndarray:
         '''
-        Variance of random forest estimator (approximated by variance of estimators in ensemble)
+        MALTS variance estimator given in Parikh et al. (2022)
+            - Requires CATE estimates
         '''
-        
-        y_pred = np.array([tree.predict(x_test) for tree in rf_estimator.estimators_])
 
-        return np.var(y_pred, axis = 0)
+        df = self._malts_df.merge(self.cate_ests[['tract_id', 'CATE']], on = 'tract_id')
+        
+        lower_alpha, upper_alpha = 0.025, 0.975
+        lower_model = GradientBoostingRegressor(loss = 'quantile',alpha = lower_alpha)
+        upper_model = GradientBoostingRegressor(loss = "quantile",alpha = upper_alpha)
+        lower_model.fit(df[COVARIATES], df['CATE'])
+        upper_model.fit(df[COVARIATES], df['CATE'])
+
+        res = pd.DataFrame()
+        res['tract_id'] = self._malts_df['tract_id']
+        res['var_malts'] = np.abs(
+            upper_model.predict(df[COVARIATES]) - lower_model.predict(df[COVARIATES])
+        ) / 4
+        res['var_malts'] = res['var_malts']**2
+
+        return res
     
     def CATE(self, model:str = 'linear') -> None: 
         '''
         Calculate CATE for all treated tracts
         '''
 
+        res_cols = ['tract_id', 'mg', 'yt', 'yc', 'CATE', 'diameter']
         self.cate_ests = pd.DataFrame(
-            np.zeros((self.malts_df.shape[0], 5)), 
-            columns = ['yt', 'yc', 'CATE', 'var', 'diameter'], 
-            index = self.malts_df.index)
+            np.zeros((self._malts_df.shape[0], len(res_cols))), 
+            columns = res_cols, 
+            index = self._malts_df.index)
+        self.cate_ests['mg'] = self.cate_ests['mg'].astype(object)
 
-        for idx in self.malts_mg_matrix.index: 
+        thresholded_mg_matrix = self.malts_mg_matrix.where(self.malts_mg_matrix >= self.match_threshold, other = 0)
+        for idx in thresholded_mg_matrix.index: 
         
-            t = self.malts_df.loc[[idx]]
-            x = t[self._demographic_features]
+            t = self._malts_df.loc[[idx]]
+            x = t[COVARIATES]
+            xid = t.at[idx, 'tract_id']
+            self.cate_ests.at[idx, 'tract_id'] = xid
             
             # Match group
-            matched_idxs = np.nonzero(self.malts_mg_matrix.loc[idx])
-            mg = self.malts_df.loc[matched_idxs]
+            matched_idxs = np.nonzero(thresholded_mg_matrix.loc[idx])
+            mg = self._malts_df.loc[matched_idxs]
+            self.cate_ests.at[idx, 'mg'] = mg['tract_id'].tolist()
             mgT, mgC = mg[mg['treatment'] == 1], mg[mg['treatment'] == 0]
-            mgT_X, mgC_X = mgT[self._demographic_features], mgC[self._demographic_features]
-            diameter = self._mg_diameter(x, mg[self._demographic_features])
+            mgT_X, mgC_X = mgT[COVARIATES], mgC[COVARIATES]
+            mgT_Y, mgC_Y = mgT[self._outcome], mgC[self._outcome]
 
             if model == 'mean': 
-                mgT_Y, mgC_Y = mgT['crime_rate'], mgC['crime_rate']
                 yt = np.mean(mgT_Y)
                 yc = np.mean(mgC_Y)
-                self.cate_ests.loc[idx, 'yt'] = yt
-                self.cate_ests.loc[idx, 'yc'] = yc
-                self.cate_ests.loc[idx, 'CATE'] = yt - yc
-                self.cate_ests.loc[idx, 'var'] = np.var(mgT_Y) + np.var(mgC_Y)
+                self.cate_ests.at[idx, 'yt'] = yt
+                self.cate_ests.at[idx, 'yc'] = yc
+                self.cate_ests.at[idx, 'CATE'] = yt - yc
             
             if model == 'linear': 
-                mgT_Y, mgC_Y = mgT['crime_rate'], mgC['crime_rate']
                 yt = Ridge().fit(X = mgT_X, y = mgT_Y)
                 yc = Ridge().fit(X = mgC_X, y = mgC_Y)
                 yt_pred = yt.predict(x)[0]
                 yc_pred = yc.predict(x)[0]
-                self.cate_ests.loc[idx, 'yt'] = yt_pred
-                self.cate_ests.loc[idx, 'yc'] = yc_pred
-                self.cate_ests.loc[idx, 'CATE'] = yt_pred - yc_pred
-                self.cate_ests.loc[idx, 'var'] = malts_tract_level.ridge_variance(yt, mgT_X, mgT_Y, x) + malts_tract_level.ridge_variance(yc, mgC_X, mgC_Y, x)
+                self.cate_ests.at[idx, 'yt'] = yt_pred
+                self.cate_ests.at[idx, 'yc'] = yc_pred
+                self.cate_ests.at[idx, 'CATE'] = yt_pred - yc_pred
 
             if model == 'rf': 
-                mgT_Y, mgC_Y = mgT['crime_rate'], mgC['crime_rate']
                 yt = RandomForestRegressor().fit(X = mgT_X, y = mgT_Y)
                 yc = RandomForestRegressor().fit(X = mgC_X, y = mgC_Y)
-                yt_pred = yt.predict(t[self._demographic_features])[0]
-                yc_pred = yc.predict(t[self._demographic_features])[0]
-                self.cate_ests.loc[idx, 'yt'] = yt_pred
-                self.cate_ests.loc[idx, 'yc'] = yc_pred
-                self.cate_ests.loc[idx, 'CATE'] = yt_pred - yc_pred
-                self.cate_ests.loc[idx, 'var'] = malts_tract_level.rf_variance(yt, x) + malts_tract_level.rf_variance(yc, x)
+                yt_pred = yt.predict(t[COVARIATES])[0]
+                yc_pred = yc.predict(t[COVARIATES])[0]
+                self.cate_ests.at[idx, 'yt'] = yt_pred
+                self.cate_ests.at[idx, 'yc'] = yc_pred
+                self.cate_ests.at[idx, 'CATE'] = yt_pred - yc_pred
 
-            self.cate_ests.loc[idx, 'diameter'] = diameter
+            diameter = self._mg_diameter(x, mg[COVARIATES])
+            self.cate_ests.at[idx, 'diameter'] = diameter
 
-        self.default_max_diameter = self.cate_ests['diameter'].mean() + 2*self.cate_ests['diameter'].std()
+        self.cate_ests = self.cate_ests.merge(self._malts_variance(), on = 'tract_id')
 
-    def prune(self, max_diameter:float = None, verbose = False) -> None: 
-        '''
-        Remove match groups if their diameter exceeds given threshold 
-        '''
-
-        self.max_diamater = max_diameter
-
-        if not self.max_diamater: 
-            self.max_diamater = self.default_max_diameter
-
-        if verbose: 
-            n_rows = (self.cate_ests['diameter'] > self.max_diamater).sum()
-            print(f'Dropping {n_rows} groups at threshold {round(self.max_diamater, 3)}')
-
-        self.pruned_cate_ests = self.cate_ests.drop(self.cate_ests[self.cate_ests['diameter'] > self.max_diamater].index)
     
-    def visualize_match_groups(self, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
+    def visualize_match_groups(self, ax:matplotlib.axes = None) -> matplotlib.axes:
         '''
         Plot match group vs CATE for visualization of pruning 
         '''
 
         ax = ax or plt.gca()
+        ax.set_title(f'Unpruned Match Groups, {self._structure} {self._year}')
         ax.set_xlabel('Match Group Diameter')
         ax.set_ylabel('CATE Estimate')
-
-        if prune: 
-            if self.pruned_cate_ests is not None:    
-                fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests['CATE'], s = 5)
-                ax.axvline(self.max_diamater, c = 'black')
-                ax.set_title(f'Pruned Match Groups, {self._structure} {self._year}')
-            else:
-                print('Call prune() function to prune match groups')
-                return 
-        else:
-            fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests['CATE'], s = 5)
-            ax.set_title(f'Unpruned Match Groups, {self._structure} {self._year}')
+        fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests['CATE'], s = 5)
 
         return fig
 
-    def plot_cates(self, ax:matplotlib.axes = None, prune = False) -> matplotlib.axes:
+    def plot_cates(self, ax:matplotlib.axes = None) -> matplotlib.axes:
         '''
         Plot distribution of CATE estimates and ATE value 
         '''
 
         ax = ax or plt.gca()
-
-        if prune: 
-            if self.pruned_cate_ests is not None:
-                fig = sns.kdeplot(data = self.pruned_cate_ests['CATE'], fill = True, ax = ax)
-                ate = self.pruned_cate_ests['CATE'].mean()
-                ax.axvline(ate.mean(), c = 'black')
-                ax.set_title(f'Pruned ATE = {round(ate, 3)}, {self._structure} {self._year}')
-            else:
-                print('Call prune() function to prune match groups')
-                return 
-            
-        else:
-            fig = sns.kdeplot(data = self.cate_ests['CATE'], fill = True, ax = ax)
-            ate = self.cate_ests['CATE'].mean()
-            ax.axvline(ate.mean(), c = 'black')
-            ax.set_title(f'Unpruned ATE = {round(ate, 3)}, {self._structure} {self._year}')
+        ax.set_title(f'Unpruned ATE = {round(ate, 3)}, {self._structure} {self._year}')
+        fig = sns.kdeplot(data = self.cate_ests['CATE'], fill = True, ax = ax)
+        ate = self.cate_ests['CATE'].mean()
+        ax.axvline(ate.mean(), c = 'black')
 
         return fig
     
-    def save_tables(self, path = '', prune = False) -> None: 
+    def save_tables(self, path = '') -> None: 
         '''
-        Save dataframes with CATE estimates
+        Save full dataframes: 
+            tract_id, covariates, structure count, treatment label, outcome, match group, match group diameter, treatment/control outcome estimates, CATE, CATE variance
         '''
 
-        fpath = path + f'{self._structure}_{self._year}'
-
-        if prune: 
-            self.pruned_cate_ests.to_csv(fpath + '_cate.csv', index = False)
-        else: 
-            self.cate_ests.to_csv(fpath + '_cate.csv', index = False)
+        fpath = path + f'{self._city}_{self._structure[:-6]}_{self._year}_{self._outcome}'
+        pd.concat(
+            [self.cate_ests.merge(self._malts_df, on = 'tract_id', how = 'left'), 
+             self.malts_mg_matrix.rename(dict(zip(self.malts_mg_matrix.columns, self.cate_ests['tract_id'])), axis = 1)],
+            axis = 1
+        ).to_csv(f'{fpath}.csv', index = False)
