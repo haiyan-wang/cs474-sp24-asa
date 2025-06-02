@@ -51,7 +51,7 @@ class malts_tract_level:
         self._year = year 
         self._malts_df = pd.read_csv(DATA_PATH + f'malts_df_{self._year}.csv') # All required data for MALTS estimator
         self._malts_df.dropna(ignore_index = True, inplace = True) # 476 Chicago tracts lack perceived crime data
-        self._malts_cols = None
+        self._malts_cols = None # Demographic features, treatment indicator, and outcome columns
         self._structure = structure + '_count'
         self._malts_df.drop(STRUCTURES.difference(set([self._structure])), axis = 1, inplace = True, errors = 'ignore')
         if outcome == 'real': 
@@ -114,8 +114,8 @@ class malts_tract_level:
                                      index = self._malts_df.index)
         
         for est_idx, train_idx in gen_skf:
-            df_train = self._malts_df[self._malts_cols].iloc[train_idx]
-            df_est = self._malts_df[self._malts_cols].iloc[est_idx]
+            df_train = self._malts_df.iloc[train_idx][self._malts_cols]
+            df_est = self._malts_df.iloc[est_idx][self._malts_cols]
             m = pymalts.malts(outcome = self._outcome, 
                               treatment = 'treatment', 
                               data = df_train, 
@@ -169,7 +169,7 @@ class malts_tract_level:
 
         return res
     
-    def CATE(self, model:str = 'linear') -> None: 
+    def CATE(self, model:str = 'mean') -> None: 
         '''
         Calculate CATE for all treated tracts
         '''
@@ -196,6 +196,8 @@ class malts_tract_level:
             mgT, mgC = mg[mg['treatment'] == 1], mg[mg['treatment'] == 0]
             mgT_X, mgC_X = mgT[COVARIATES], mgC[COVARIATES]
             mgT_Y, mgC_Y = mgT[self._outcome], mgC[self._outcome]
+            diameter = self._mg_diameter(x, mg[COVARIATES])
+            self.cate_ests.at[idx, 'diameter'] = diameter
 
             if model == 'mean': 
                 yt = np.mean(mgT_Y)
@@ -222,37 +224,7 @@ class malts_tract_level:
                 self.cate_ests.at[idx, 'yc'] = yc_pred
                 self.cate_ests.at[idx, 'CATE'] = yt_pred - yc_pred
 
-            diameter = self._mg_diameter(x, mg[COVARIATES])
-            self.cate_ests.at[idx, 'diameter'] = diameter
-
         self.cate_ests = self.cate_ests.merge(self._malts_variance(), on = 'tract_id')
-
-    
-    def visualize_match_groups(self, ax:matplotlib.axes = None) -> matplotlib.axes:
-        '''
-        Plot match group vs CATE for visualization of pruning 
-        '''
-
-        ax = ax or plt.gca()
-        ax.set_title(f'Unpruned Match Groups, {self._structure} {self._year}')
-        ax.set_xlabel('Match Group Diameter')
-        ax.set_ylabel('CATE Estimate')
-        fig = ax.scatter(x = self.cate_ests['diameter'], y = self.cate_ests['CATE'], s = 5)
-
-        return fig
-
-    def plot_cates(self, ax:matplotlib.axes = None) -> matplotlib.axes:
-        '''
-        Plot distribution of CATE estimates and ATE value 
-        '''
-
-        ax = ax or plt.gca()
-        ax.set_title(f'Unpruned ATE = {round(ate, 3)}, {self._structure} {self._year}')
-        fig = sns.kdeplot(data = self.cate_ests['CATE'], fill = True, ax = ax)
-        ate = self.cate_ests['CATE'].mean()
-        ax.axvline(ate.mean(), c = 'black')
-
-        return fig
     
     def save_tables(self, path = '') -> None: 
         '''
@@ -263,6 +235,11 @@ class malts_tract_level:
         fpath = path + f'{self._city}_{self._structure[:-6]}_{self._year}_{self._outcome}'
         pd.concat(
             [self.cate_ests.merge(self._malts_df, on = 'tract_id', how = 'left'), 
-             self.malts_mg_matrix.rename(dict(zip(self.malts_mg_matrix.columns, self.cate_ests['tract_id'])), axis = 1)],
+             self.malts_mg_matrix.rename(dict(zip(self.malts_mg_matrix.columns, self._malts_df['tract_id'])), axis = 1)],
             axis = 1
         ).to_csv(f'{fpath}.csv', index = False)
+        pd.DataFrame(
+            data = {
+                'covariate':COVARIATES,
+                'weight': self.m_opt}
+        ).to_csv(f'{fpath}_mopt.csv')
