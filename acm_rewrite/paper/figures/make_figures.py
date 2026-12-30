@@ -1,0 +1,328 @@
+"""Build the paper's figures (vector PDF) and generated LaTeX tables.
+
+Reads only the saved outputs of the analysis (``acm_rewrite/analysis``) and the processed
+data (``acm_rewrite/data/processed``); it changes neither. Run from anywhere:
+
+    /opt/anaconda3/envs/cs474/bin/python acm_rewrite/paper/figures/make_figures.py
+
+Writes ``paper/figures/*.pdf`` and ``paper/tables/*.tex``.
+"""
+from pathlib import Path
+
+import geopandas as gpd
+import matplotlib
+
+matplotlib.use("pdf")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+
+PAPER_DIR = Path(__file__).resolve().parents[1]
+PROJECT_DIR = PAPER_DIR.parent
+ANALYSIS_DIR = PROJECT_DIR / "analysis"
+PROCESSED_DIR = PROJECT_DIR / "data" / "processed"
+FIGURES_DIR = PAPER_DIR / "figures"
+TABLES_DIR = PAPER_DIR / "tables"
+TABLES_DIR.mkdir(exist_ok=True)
+
+# ACM sigconf: column width 241 pt (3.33 in), text width 506 pt (7.0 in)
+COLUMN_IN = 3.33
+TEXT_IN = 7.0
+
+TEXT_PRIMARY = "#191919"
+TEXT_SECONDARY = "#666666"
+GRID = "#e6e6e6"
+BLUE = "#257de0"        # categorical slot 1: treated / after matching
+BLUE_BAND = "#b6d5f8"   # sequential step 150: confidence band
+CONTROL_FILL = "#e9e9e9"
+DROPPED_FILL = "#a6a6a6"
+
+TYPES = [  # H2 anonymity order, most to least anonymous
+    ("station", "stations", "'L' stations"),
+    ("library", "libraries", "Libraries"),
+    ("bar", "bars", "Bars"),
+    ("school", "schools", "Public schools"),
+]
+NOUN = {"station": "stations", "library": "branches", "bar": "bar locations", "school": "schools"}
+
+COVARIATE_LABELS = {
+    "total_pop": "Residents",
+    "log_pop_density": "Population density (log)",
+    "num_households": "Households per resident",
+    "m_juv": "Male, 0-19",
+    "m_ad": "Male, 20-64",
+    "m_eld": "Male, 65+",
+    "f_juv": "Female, 0-19",
+    "f_eld": "Female, 65+",
+    "black_pop": "Black",
+    "asian_pop": "Asian/Pacific Islander",
+    "hispanic_pop": "Hispanic or Latino",
+    "no_highschool": "No high-school diploma",
+    "college": "Bachelor's degree or higher",
+    "in_labor": "In labor force",
+    "unemployed": "Unemployment rate",
+    "median_income": "Median household income",
+    "poverty": "Below poverty line",
+    "male_never_married": "Male, never married",
+    "male_married": "Male, married",
+    "male_divorced": "Male, divorced",
+    "violent_rate_2018_22": "Violent crime rate, 2018-22",
+    "intersection_density": "Intersection density",
+    "street_length_density": "Street length density",
+    "major_road_share": "Major-road share",
+    "alley_density": "Alley density",
+    "share_residential": "Residential land share",
+    "share_commercial": "Commercial land share",
+    "share_industrial": "Industrial land share",
+    "share_open_space": "Open-space land share",
+    "log_daytime_pop": "Daytime population (log)",
+}
+
+
+def apply_style():
+    plt.rcParams.update({
+        "pdf.fonttype": 42,  # embed TrueType, never Type 3
+        "ps.fonttype": 42,
+        "font.family": "DejaVu Sans",
+        "font.size": 7, "axes.titlesize": 7.5, "axes.labelsize": 7,
+        "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5,
+        "axes.edgecolor": TEXT_SECONDARY, "axes.labelcolor": TEXT_PRIMARY,
+        "axes.titlecolor": TEXT_PRIMARY, "xtick.color": TEXT_SECONDARY, "ytick.color": TEXT_SECONDARY,
+        "axes.spines.top": False, "axes.spines.right": False,
+        "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+        "xtick.major.size": 2.5, "ytick.major.size": 2.5,
+        "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.5,
+        "lines.linewidth": 1.4, "legend.frameon": False,
+        "savefig.bbox": None, "savefig.pad_inches": 0.0,
+    })
+
+
+def read_csv(path, **kwargs):
+    return pd.read_csv(path, float_precision="round_trip", **kwargs)
+
+
+# ---------------------------------------------------------------------------------------
+# Figure 1: treated tracts and structures, one panel per type
+# ---------------------------------------------------------------------------------------
+MINUS = "\u2212"
+
+
+def signed(value, digits):
+    text = f"{value:+.{digits}f}"
+    return text.replace("-", MINUS)
+
+
+def plain(value, digits):
+    return f"{value:.{digits}f}".replace("-", MINUS)
+
+
+def figure_treatment_maps():
+    tracts = gpd.read_file(PROCESSED_DIR / "geography" / "chicago_city_tracts_2020.gpkg")
+    boundary = gpd.read_file(PROCESSED_DIR / "geography" / "chicago_city_boundary.gpkg")
+    counts = read_csv(PROCESSED_DIR / "structures" / "structure_counts_and_treatment_by_tract.csv", dtype={"GEOID": str})
+    structures = gpd.read_file(PROCESSED_DIR / "structures" / "structure_locations_and_decisions.gpkg")
+    tracts = tracts.merge(counts, on="GEOID", how="left")
+    # Simplify to 8 m: invisible at print size, keeps the PDF small
+    tracts["geometry"] = tracts.geometry.simplify(8, preserve_topology=True)
+    boundary["geometry"] = boundary.geometry.simplify(8, preserve_topology=True)
+    sample = tracts["in_study_sample"].astype(bool)
+    short_noun = {"station": "stations", "library": "branches", "bar": "locations", "school": "schools"}
+
+    fig, axes = plt.subplots(1, 4, figsize=(TEXT_IN, 2.6), layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, wspace=0.0)
+    for ax, (key, _, label) in zip(axes, TYPES):
+        treated = sample & tracts[f"treated_{key}"].astype(bool)
+        dropped = sample & ~treated & tracts[f"partial_{key}"].astype(bool)
+        control = sample & ~treated & ~dropped
+        tracts.loc[control].plot(ax=ax, color=CONTROL_FILL, edgecolor="white", linewidth=0.15)
+        if dropped.any():
+            tracts.loc[dropped].plot(ax=ax, color=DROPPED_FILL, edgecolor="white", linewidth=0.15)
+        tracts.loc[treated].plot(ax=ax, color=BLUE, edgecolor="white", linewidth=0.15)
+        tracts.loc[~sample].plot(ax=ax, color="white", edgecolor=TEXT_SECONDARY, linewidth=0.2)
+        boundary.boundary.plot(ax=ax, color=TEXT_SECONDARY, linewidth=0.35)
+        points = structures.loc[(structures["structure_type"] == key) & (structures["decision"] == "include")
+                                & structures["GEOID"].isin(tracts.loc[treated, "GEOID"])]
+        size = 0.8 if len(points) > 300 else 2.0
+        points.plot(ax=ax, color=TEXT_PRIMARY, markersize=size, linewidth=0, zorder=5)
+        ax.set_title(label, pad=1, fontweight="bold")
+        ax.text(0.5, 0.995, f"{int(treated.sum())} tracts, {len(points)} {short_noun[key]}",
+                transform=ax.transAxes, ha="center", va="top", fontsize=6.5, color=TEXT_PRIMARY)
+        ax.set_axis_off()
+        ax.set_aspect("equal")
+    handles = [
+        Patch(facecolor=BLUE, label="Treated tract"),
+        Patch(facecolor=CONTROL_FILL, label="Control tract"),
+        Patch(facecolor=DROPPED_FILL, label="Control dropped (partial exposure)"),
+        Patch(facecolor="white", edgecolor=TEXT_SECONDARY, linewidth=0.4, label="Not in sample"),
+        Line2D([], [], marker="o", color=TEXT_PRIMARY, linestyle="", markersize=2.2, label="Included structure"),
+    ]
+    fig.legend(handles=handles, loc="outside lower center", ncol=5,
+               handlelength=1.2, columnspacing=1.4, handletextpad=0.5)
+    fig.savefig(FIGURES_DIR / "treatment_maps.pdf")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------------
+# Figure 2: tract-level ATEs
+# ---------------------------------------------------------------------------------------
+def figure_tract_ate():
+    ate = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "ate_by_structure_type.csv").sort_values("h2_anonymity_rank")
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 1.3), layout="constrained")
+    y = np.arange(len(ate))[::-1]
+    ax.axvline(0, color=TEXT_SECONDARY, linewidth=0.7, linestyle="--", zorder=1)
+    ax.errorbar(ate["ate_per_1000"], y,
+                xerr=[ate["ate_per_1000"] - ate["ci95_low_per_1000"], ate["ci95_high_per_1000"] - ate["ate_per_1000"]],
+                fmt="o", color=TEXT_PRIMARY, markersize=3.5, elinewidth=1.1, capsize=2, zorder=3)
+    for yy, (_, row) in zip(y, ate.iterrows()):
+        ax.annotate(f"{signed(row['ate_per_1000'], 2)} [{plain(row['ci95_low_per_1000'], 2)}, {plain(row['ci95_high_per_1000'], 2)}]",
+                    (row["ci95_high_per_1000"], yy), xytext=(4, 0), textcoords="offset points",
+                    va="center", fontsize=6, color=TEXT_PRIMARY)
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{lab} (n = {n})" for lab, n in zip(ate["structure_label"], ate["tracts_retained"])])
+    ax.set_xticks([-3, -2, -1, 0, 1, 2, 3, 4])
+    ax.set_xlim(-3.4, 8.3)
+    ax.set_ylim(-0.6, len(ate) - 0.4)
+    ax.grid(axis="y", visible=False)
+    ax.set_xlabel("Incidents per 1,000 residents per year")
+    fig.savefig(FIGURES_DIR / "tract_ate.pdf")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------------
+# Figure 3: ring ATEs by distance
+# ---------------------------------------------------------------------------------------
+def figure_ring_ate():
+    rings = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "ring_ate_by_structure_type.csv")
+    fig, axes = plt.subplots(1, 4, figsize=(TEXT_IN, 1.75), sharey=True, layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.02, wspace=0.04)
+    for ax, (key, _, label) in zip(axes, TYPES):
+        r = rings.loc[rings["structure_type"] == key].sort_values("ring_index")
+        x = r["ring_midpoint_m"].to_numpy()
+        ax.axhline(0, color=TEXT_SECONDARY, linewidth=0.7, linestyle="--", zorder=1)
+        ax.fill_between(x, r["ci95_low"], r["ci95_high"], color=BLUE_BAND, linewidth=0, zorder=2, label="95% CI")
+        ax.plot(x, r["ate"], color=BLUE, marker="o", markersize=2.6, zorder=3, label="ATE")
+        first = r.iloc[0]
+        ax.annotate(f"0\u201350 m: {plain(first['ate'], 0)} [{plain(first['ci95_low'], 0)}, {plain(first['ci95_high'], 0)}]",
+                    (x[0], first["ci95_high"]), xytext=(2, 2), textcoords="offset points",
+                    fontsize=6, color=TEXT_PRIMARY, va="bottom")
+        ax.set_title(label, pad=2, fontweight="bold")
+        ax.set_xticks([0, 100, 200, 300, 400])
+        ax.set_xticklabels(["0", "100", "200", "300", ""])
+        ax.set_xlim(0, 400)
+    axes[0].set_ylabel("Incidents per km$^2$ per year")
+    axes[0].set_ylim(-40, 365)
+    axes[0].legend(loc="center right", handlelength=1.4)
+    fig.supxlabel("Distance from the structure or control point (ring midpoint, m)", fontsize=7)
+    fig.savefig(FIGURES_DIR / "ring_ate.pdf")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------------
+# Figure A1: covariate balance before and after matching
+# ---------------------------------------------------------------------------------------
+def figure_balance():
+    covariate_table = read_csv(ANALYSIS_DIR / "tables" / "matching_covariates.csv")
+    covariates = covariate_table["covariate"].tolist()
+    groups = covariate_table["group"].tolist()
+    fig, axes = plt.subplots(1, 4, figsize=(TEXT_IN, 3.6), sharey=True, sharex=True, layout="constrained")
+    fig.get_layout_engine().set(w_pad=0.02, wspace=0.04)
+    y = np.arange(len(covariates))[::-1]
+    breaks = [y[i] + 0.5 for i in range(1, len(groups)) if groups[i] != groups[i - 1]]
+    for ax, (key, prefix, label) in zip(axes, TYPES):
+        bal = read_csv(ANALYSIS_DIR / prefix / "tables" / f"{prefix}_covariate_balance.csv").set_index("covariate").loc[covariates]
+        before, after = bal["smd_before"].abs().to_numpy(), bal["smd_after"].abs().to_numpy()
+        for b in breaks:
+            ax.axhline(b, color="#b3b3b3", linewidth=0.4, zorder=1)
+        ax.axvline(0.1, color=TEXT_SECONDARY, linewidth=0.6, linestyle="--", zorder=1)
+        ax.hlines(y, np.minimum(before, after), np.maximum(before, after), color="#cccccc", linewidth=1.0, zorder=2)
+        ax.scatter(before, y, s=10, facecolor="white", edgecolor=TEXT_SECONDARY, linewidth=0.7, zorder=3,
+                   label="Before matching (treated vs all controls)")
+        ax.scatter(after, y, s=10, color=BLUE, linewidth=0, zorder=4, label="After matching (within match groups)")
+        ax.set_title(label, pad=2, fontweight="bold")
+        ax.grid(axis="y", visible=False)
+    axes[0].set_xlim(0, 0.9)
+    axes[0].set_xticks([0, 0.25, 0.5, 0.75])
+    axes[0].set_xticklabels(["0", "0.25", "0.5", "0.75"])
+    axes[0].set_yticks(y)
+    axes[0].set_yticklabels([COVARIATE_LABELS[c] for c in covariates])
+    axes[0].set_ylim(-0.7, len(covariates) - 0.3)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside upper center", ncol=2)
+    fig.supxlabel("Absolute standardized mean difference (dashed line: 0.1)", fontsize=7)
+    fig.savefig(FIGURES_DIR / "covariate_balance.pdf")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------------
+# Generated tables
+# ---------------------------------------------------------------------------------------
+def fmt_signed(value, digits):
+    return f"${value:+.{digits}f}$".replace("+", "{+}").replace("-", "{-}")
+
+
+def table_summary():
+    summary = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "summary_sample_sizes_thresholds_effects.csv")
+    ate = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "ate_by_structure_type.csv")
+    rings = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "ring_ate_by_structure_type.csv")
+    summary = summary.merge(ate, on="structure_label", suffixes=("", "_ate"))
+    columns = {key: summary.loc[summary["structure_type"] == key].iloc[0] for key, _, _ in TYPES}
+    ring0 = {key: rings.loc[(rings["structure_type"] == key) & (rings["ring_index"] == 0)].iloc[0] for key, _, _ in TYPES}
+    ring1 = {key: rings.loc[(rings["structure_type"] == key) & (rings["ring_index"] == 1)].iloc[0] for key, _, _ in TYPES}
+
+    def row(name, values):
+        return name + " & " + " & ".join(values) + r" \\"
+
+    def ci(lo, hi, digits):
+        return f"[{lo:.{digits}f}, {hi:.{digits}f}]".replace("-", "$-$")
+
+    lines = [
+        row("Treated tracts analyzed", [f"{int(columns[k]['treated_tracts'])}" for k, _, _ in TYPES]),
+        row("Control tracts analyzed", [f"{int(columns[k]['control_tracts'])}" for k, _, _ in TYPES]),
+        row("\\quad dropped for partial exposure", [f"{int(columns[k]['controls_dropped_partial_exposure'])}" for k, _, _ in TYPES]),
+        row("Treated / control tracts pruned", [f"{int(columns[k]['treated_pruned'])} / {int(columns[k]['control_pruned'])}" for k, _, _ in TYPES]),
+        row("Tracts retained (enter the ATE)", [f"{int(columns[k]['tracts_retained'])}" for k, _, _ in TYPES]),
+        row("Pruning threshold (radius)", [f"{columns[k]['pruning_threshold_radius']:.2f}" for k, _, _ in TYPES]),
+        row("Covariates with $|$SMD$|>0.1$, before", [f"{int(columns[k]['covariates_smd_over_0.1_before'])}" for k, _, _ in TYPES]),
+        row("\\quad after matching", [f"{int(columns[k]['covariates_smd_over_0.1_after'])}" for k, _, _ in TYPES]),
+        r"\midrule",
+        r"\multicolumn{5}{@{}l}{\emph{Tract level: incidents per 1,000 residents per year}} \\",
+        row("ATE", [fmt_signed(columns[k]["ate_per_1000"], 2) for k, _, _ in TYPES]),
+        row("\\quad 95\\% CI", [ci(columns[k]["ci95_low_per_1000"], columns[k]["ci95_high_per_1000"], 2) for k, _, _ in TYPES]),
+        row("ATE in outcome SDs", [fmt_signed(columns[k]["ate_sd_units"], 2) for k, _, _ in TYPES]),
+        r"\midrule",
+        r"\multicolumn{5}{@{}l}{\emph{Rings: incidents per km$^2$ per year}} \\",
+        row("ATE, 0--50\\,m", [fmt_signed(ring0[k]["ate"], 0) for k, _, _ in TYPES]),
+        row("\\quad 95\\% CI", [ci(ring0[k]["ci95_low"], ring0[k]["ci95_high"], 0) for k, _, _ in TYPES]),
+        row("\\quad treated / control mean", [f"{ring0[k]['mean_density_treated_members']:.0f} / {ring0[k]['mean_density_control_members']:.0f}" for k, _, _ in TYPES]),
+        row("ATE, 50--100\\,m", [fmt_signed(ring1[k]["ate"], 0) for k, _, _ in TYPES]),
+        row("\\quad 95\\% CI", [ci(ring1[k]["ci95_low"], ring1[k]["ci95_high"], 0) for k, _, _ in TYPES]),
+    ]
+    (TABLES_DIR / "summary_rows.tex").write_text("% Generated by figures/make_figures.py; do not edit by hand.\n" + "\n".join(lines) + "\n")
+
+
+def table_weights(n_rows=6):
+    shares = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "malts_weight_shares_by_structure_type.csv")
+    order = ["'L' stations", "Libraries", "Bars", "Public schools"]
+    shares["mean"] = shares[order].mean(axis=1)
+    shares = shares.sort_values("mean", ascending=False)
+    lines = []
+    for _, r in shares.head(n_rows).iterrows():
+        lines.append(COVARIATE_LABELS[r["covariate"]] + " & " + " & ".join(f"{100 * r[c]:.0f}" for c in order) + r" \\")
+    rest = shares.iloc[n_rows:]
+    lines.append(r"\midrule")
+    lines.append(f"Other {len(rest)} covariates & " + " & ".join(f"{100 * rest[c].sum():.0f}" for c in order) + r" \\")
+    (TABLES_DIR / "weight_share_rows.tex").write_text("% Generated by figures/make_figures.py; do not edit by hand.\n" + "\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    apply_style()
+    figure_treatment_maps()
+    figure_tract_ate()
+    figure_ring_ate()
+    figure_balance()
+    table_summary()
+    table_weights()
+    print("figures:", sorted(p.name for p in FIGURES_DIR.glob("*.pdf")))
+    print("tables:", sorted(p.name for p in TABLES_DIR.glob("*.tex")))
