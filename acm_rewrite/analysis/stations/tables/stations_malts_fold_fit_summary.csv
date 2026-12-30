@@ -1,0 +1,11 @@
+fold,repeat,training_tracts,training_treated,estimation_tracts,estimation_treated,optimizer_success,optimizer_message,objective_value,function_evaluations
+0,0,158,19,629,76,True,Optimization terminated successfully.,68.45383701617651,6449
+1,0,158,19,629,76,True,Optimization terminated successfully.,58.36698048623579,10100
+2,0,157,19,630,76,True,Optimization terminated successfully.,91.76694044074333,26258
+3,0,157,19,630,76,True,Optimization terminated successfully.,49.17375676042873,1604
+4,0,157,19,630,76,True,Optimization terminated successfully.,44.22062209468008,10092
+5,1,158,19,629,76,True,Optimization terminated successfully.,58.055355392362046,11658
+6,1,158,19,629,76,True,Optimization terminated successfully.,43.82388070504557,16408
+7,1,157,19,630,76,True,Optimization terminated successfully.,45.600607115626104,9304
+8,1,157,19,630,76,True,Optimization terminated successfully.,100.7335438033893,25586
+9,1,157,19,630,76,True,Optimization terminated successfully.,59.50176085079938,881

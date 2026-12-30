@@ -1,3 +1,19 @@
 .DS_Store
 .DS_Store
 **/.DS_Store
+TODO.md
+NOTES.md
+CLAUDE.md
+aaai_aisi_reviews.pdf
+aaai27_aisi_sub.pdf
+.claude/worktrees/
+
+# acm_rewrite data stays local for now: downloads and processed files are rebuilt by the
+# notebooks (raw sources and URLs in each data README). Tracked: the READMEs and the
+# hand-entered structure review decisions.
+acm_rewrite/data/**
+!acm_rewrite/data/**/
+!acm_rewrite/data/**/README.md
+!acm_rewrite/data/raw/structures/manual_review_decisions.csv
+__pycache__/
+.ipynb_checkpoints/

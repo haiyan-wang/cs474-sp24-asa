@@ -1,0 +1,2 @@
+structure_type,ate_per_1000,se_per_1000,ci95_low_per_1000,ci95_high_per_1000,ate_sd_units,se_sd_units,outcome_mean_per_1000,outcome_sd_per_1000,tracts_retained,treated_retained,control_retained,pruning_threshold_radius,sum_cate_variances,sum_covariances,share_of_variance_from_covariances
+station,1.5410196704139778,1.124663383753108,-0.6633205617421136,3.745359902570069,0.1795987056697275,0.1310743087282801,8.886539076929719,8.580349533519643,758,86,672,0.49204744645473164,758.5912594060896,725988.8692958482,0.998956183130208

@@ -1,0 +1,31 @@
+covariate,group,transform,definition,source
+total_pop,demographics,none,Residents,ACS 2018–22 (NHGIS)
+log_pop_density,demographics,natural log,Residents per km² of land,ACS 2018–22; TIGER 2020 land area
+num_households,demographics,none,Households ÷ residents,ACS 2018–22
+m_juv,demographics,none,Males 0–19 ÷ residents,ACS 2018–22
+m_ad,demographics,none,Males 20–64 ÷ residents,ACS 2018–22
+m_eld,demographics,none,Males 65+ ÷ residents,ACS 2018–22
+f_juv,demographics,none,Females 0–19 ÷ residents,ACS 2018–22
+f_eld,demographics,none,Females 65+ ÷ residents,ACS 2018–22
+black_pop,demographics,none,Black (single race) ÷ residents,ACS 2018–22
+asian_pop,demographics,none,Asian and Pacific Islander ÷ residents,ACS 2018–22
+hispanic_pop,demographics,none,Hispanic or Latino ÷ residents,ACS 2018–22
+no_highschool,demographics,none,Adults 25+ without a high-school diploma ÷ residents,ACS 2018–22
+college,demographics,none,Adults 25+ with a bachelor's or higher degree ÷ residents,ACS 2018–22
+in_labor,demographics,none,Persons 16+ in the labor force ÷ residents,ACS 2018–22
+unemployed,demographics,none,Unemployed ÷ labor force,ACS 2018–22
+median_income,demographics,none (11 tracts imputed),"Median household income, 2022 dollars",ACS 2018–22
+poverty,demographics,none,Persons below the poverty line ÷ residents,ACS 2018–22
+male_never_married,demographics,none,Males 15+ never married ÷ residents,ACS 2018–22
+male_married,demographics,none,Males 15+ now married ÷ residents,ACS 2018–22
+male_divorced,demographics,none,Males 15+ divorced ÷ residents,ACS 2018–22
+violent_rate_2018_22,past crime,none,"Non-domestic violent incidents per resident per year, 2018–22",CPD crimes (Chicago Data Portal)
+intersection_density,street layout,none,Intersections (3+ streets) within 15 m of the tract per km² of land,OpenStreetMap as of 2022-12-31
+street_length_density,street layout,none,Km of counted street within 15 m of the tract per km² of land,OpenStreetMap as of 2022-12-31
+major_road_share,street layout,none,"Share of that street length on trunk, primary or secondary roads",OpenStreetMap as of 2022-12-31
+alley_density,street layout,none,Km of alleys within 15 m of the tract per km² of land,OpenStreetMap as of 2022-12-31
+share_residential,land use,none,Share of land in residential use (CMAP 11xx),CMAP Land Use Inventory 2020
+share_commercial,land use,none,Share of land in commercial use (CMAP 12xx),CMAP Land Use Inventory 2020
+share_industrial,land use,none,Share of land in industrial use (CMAP 14xx),CMAP Land Use Inventory 2020
+share_open_space,land use,none,Share of land in open space (CMAP 3xxx),CMAP Land Use Inventory 2020
+log_daytime_pop,daytime population,natural log,Residents − jobs held by residents + jobs located in the tract,"ACS 2018–22; LODES 8, 2022"

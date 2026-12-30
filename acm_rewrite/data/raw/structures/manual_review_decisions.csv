@@ -1,0 +1,6 @@
+structure_type,structure_id,decision,note
+library,Water Works,include,"Reopened: monthly checkouts resume in April 2025 (CPL 2025 circulation, pa96-hr6s), though the 2025 visitor file has no counts. Reviewed 2026-12-30."
+library,Galewood-Mont Clare,exclude,"Confirms the rule: the branch has been closed for years; zero visitors and checkouts in every CPL file 2022-25. Reviewed 2026-12-30."
+school,609922,include,"Belmont-Cragin did not move: CPS profile gives 6112 W Fullerton Ave (https://www.cps.edu/schools/schoolprofiles/609922). The SY2223 address 5112 is a typo, and the SY2223-SY2324 coordinates were geocoded from it. Reviewed 2026-12-30."
+school,609845,include,"Carver G did not move: one Altgeld Gardens building listed as 901 E 133rd Pl (SY2223-SY2425, GreatSchools) and 801 E 133rd Pl (SY2526, CPS profile https://www.cps.edu/schools/schoolprofiles/609845). Only the latitude changed in the list. Reviewed 2026-12-30."
+school,610056,include,"Mason did not move: one building at 18th St and Keeler Ave, listed as 4217 W 18th St (SY2223-SY2425, CPS property records) and 1856 S Keeler Ave (SY2526; CPS profile gives 1830 S Keeler, https://www.cps.edu/schools/schoolprofiles/610056). Reviewed 2026-12-30."

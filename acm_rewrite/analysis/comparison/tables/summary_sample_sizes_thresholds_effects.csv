@@ -1,0 +1,5 @@
+structure_label,treated_tracts,control_tracts,controls_dropped_partial_exposure,treated_pruned,control_pruned,tracts_retained,pruning_threshold_radius,covariates_smd_over_0.1_before,covariates_smd_over_0.1_after,ate_per_1000_residents_per_year,ci95_per_1000,ate_outcome_sd_units
+'L' stations,95,692,2,9,20,758,0.492,22,25,1.54,"[-0.66, 3.75]",0.18
+Libraries,80,709,0,6,29,754,0.692,13,14,-0.77,"[-2.99, 1.44]",-0.09
+Bars,350,425,14,8,27,740,0.471,30,20,-0.58,"[-2.04, 0.87]",-0.068
+Public schools,445,341,3,20,20,746,0.392,27,9,0.41,"[-0.99, 1.81]",0.047

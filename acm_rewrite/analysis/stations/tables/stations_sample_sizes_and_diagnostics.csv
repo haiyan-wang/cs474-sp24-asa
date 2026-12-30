@@ -1,0 +1,21 @@
+quantity,value,note
+study tracts,789.0,tracts with at least 500 residents
+control tracts dropped: partial exposure,2.0,a station stood there for part of 2023–25
+tracts analyzed,787.0,
+treated tracts analyzed,95.0,
+control tracts analyzed,692.0,
+tracts lacking a treated or control match,0.0,CATE undefined
+treated tracts pruned,9.0,radius > mean + 2 SD: no close match (overlap)
+control tracts pruned,20.0,radius > mean + 2 SD
+share of treated tracts pruned,0.09473684210526316,
+treated tracts retained,86.0,
+control tracts retained,672.0,
+pruning threshold (radius),0.49204744645473164,stretched distance
+median treated members per retained group,33.0,
+median control members per retained group,36.0,
+controls used by at least one retained treated tract,580.0,
+mean groups per used control (retained treated tracts),5.518965517241379,control reuse
+max groups per control (retained treated tracts),22.0,control reuse
+folds where the optimizer converged,10.0,of 10
+covariates with |SMD| > 0.1 before matching,22.0,of 30
+covariates with |SMD| > 0.1 after matching,25.0,of 30
