@@ -329,10 +329,12 @@ def sample_points_on_lines(lines, n_points, random_generator):
 
 
 def ring_areas_m2(center_xy, ring_edges_m, city_polygon):
-    """Area (m^2) of each ring inside the city limits, for each center.
+    """Area (m^2) of each ring inside `city_polygon`, for each center.
 
-    Rings that reach past the city limits or into Lake Michigan (the city polygon follows the
-    shoreline) are clipped, because no crime is recorded there.
+    The notebooks pass the city limits intersected with the 792 city tracts: the area the
+    incident data cover. Rings that reach past the city limits, into Lake Michigan (the city
+    polygon follows the shoreline) or into tracts outside the study area are clipped, because
+    no incident there is in the data.
     """
     full_area = np.pi * (ring_edges_m[1:] ** 2 - ring_edges_m[:-1] ** 2)
     areas = np.tile(full_area, (len(center_xy), 1))
@@ -351,7 +353,7 @@ def ring_areas_m2(center_xy, ring_edges_m, city_polygon):
 def ring_crime_density(center_xy, crime_xy, ring_edges_m, city_polygon, years):
     """Violent incidents per km^2 per year in each ring around each center (n_centers x n_rings).
 
-    A ring with no area inside the city (a center on the city edge) gets NaN, not 0/0.
+    A ring with no area inside `city_polygon` gets NaN, not 0/0.
     """
     tree = cKDTree(crime_xy)
     neighbor_lists = tree.query_ball_point(center_xy, r=ring_edges_m[-1])

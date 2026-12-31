@@ -13,11 +13,11 @@ four school-year lists (a relocation leaves the treated location ambiguous).
 | 'L' station (`map_id`) | rides > 0 on some day of Y (CTA daily station entries) |
 | Library branch | visitors > 0 in some month of Y (CPL visitors by location) |
 | Public school (`school_id`) | 2023: on the SY2223 or SY2324 list; 2025: on the SY2425 or SY2526 list |
-| Bar location | a Tavern license there has a term overlapping Y (cut short when cancelled or revoked); licenses linked by normalized address, then by position within 20 m |
+| Bar location | a Tavern license there has a term overlapping Y (cut short when cancelled or revoked); one location per normalized address (renewals and owner changes there share it; neighboring addresses stay separate, as they are usually different bars) |
 
 ## `structure_locations_and_decisions.gpkg` / `structure_locations_and_decisions.csv`
 
-One row per structure (1,679: 144 stations, 82 libraries, 651 schools, 802 bar locations).
+One row per structure (1,717: 144 stations, 82 libraries, 651 schools, 840 bar locations).
 Geometry: points in EPSG:26916; the CSV has the coordinates as `x`, `y`.
 
 | Variable | Definition |

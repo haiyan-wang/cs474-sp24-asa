@@ -60,7 +60,7 @@ COVARIATE_LABELS = {
     "asian_pop": "Asian/Pacific Islander",
     "hispanic_pop": "Hispanic or Latino",
     "no_highschool": "No high-school diploma",
-    "college": "Bachelor's degree or higher",
+    "college": "Associate's degree or higher",
     "in_labor": "In labor force",
     "unemployed": "Unemployment rate",
     "median_income": "Median household income",

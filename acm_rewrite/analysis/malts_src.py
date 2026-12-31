@@ -12,9 +12,10 @@
 # 3. malts_mf (not used by the analysis): GradientBoostingRegressor(loss="ls") ->
 #    loss="squared_error"; scikit-learn >= 1.2 dropped "ls".
 # 4. malts.fit takes an optional `options` dict for scipy.optimize.minimize. With 30
-#    covariates COBYLA's default 1,000 evaluations stop before convergence (about 6,700
-#    are needed); the extra iterations shrink all weights by a common factor and leave
-#    their ratios, hence the matches, essentially unchanged.
+#    covariates COBYLA's default 1,000 evaluations stop before convergence (the analysis
+#    folds took 881 to 26,258, median about 11,000); the extra iterations shrink all
+#    weights by a common factor and leave their ratios, hence the matches, essentially
+#    unchanged.
 
 # For some reason, the match group construction only works with this version and not with the import call
 

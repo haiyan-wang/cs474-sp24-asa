@@ -13,14 +13,15 @@ Run each notebook from its own folder (paths are relative to the notebook). Envi
 | Step | Notebook | Run time | Writes |
 |---|---|---|---|
 | 1 | `01_tract_table.ipynb` | under 1 min | `tables/`, `figures/` |
-| 2 | `stations/stations_analysis.ipynb` | about 7 min | `stations/tables/`, `stations/figures/` |
-| 2 | `libraries/libraries_analysis.ipynb` | about 7 min | `libraries/tables/`, `libraries/figures/` |
-| 2 | `schools/schools_analysis.ipynb` | about 7 min | `schools/tables/`, `schools/figures/` |
-| 2 | `bars/bars_analysis.ipynb` | about 7 min | `bars/tables/`, `bars/figures/` |
+| 2 | `stations/stations_analysis.ipynb` | about 4.5 min | `stations/tables/`, `stations/figures/` |
+| 2 | `libraries/libraries_analysis.ipynb` | about 5 min | `libraries/tables/`, `libraries/figures/` |
+| 2 | `schools/schools_analysis.ipynb` | about 3.5 min | `schools/tables/`, `schools/figures/` |
+| 2 | `bars/bars_analysis.ipynb` | about 4 min | `bars/tables/`, `bars/figures/` |
 | 3 | `comparison/compare_structure_types.ipynb` | seconds | `comparison/tables/`, `comparison/figures/` |
 
-The four step-2 notebooks are independent and can run in parallel. In a terminal, from the
-repository root:
+The four step-2 notebooks are independent and can run in parallel (the times above were
+measured that way on 2026-12-30; the whole run takes about 5 minutes). In a terminal,
+from the repository root:
 
 ```
 cd acm_rewrite/analysis
@@ -32,6 +33,11 @@ done; wait
 ```
 
 Every table folder has a `README.md` describing each file and column.
+
+**The saved outputs are from the 2026-12-30 run.** Two code changes on 2026-12-31 are not
+yet reflected in them: bar locations are no longer merged within 20 m (`05_structures`,
+already rerun: bars treated 350 → 351) and ring areas are clipped to the city limits ∩ the
+792 city tracts. Rerun this folder before using its numbers.
 
 ## Layout
 
@@ -58,7 +64,12 @@ about 400 lines four times; each function is documented where it is defined.
    demographics, the 2018–22 violent crime rate, 4 street-layout measures, 4 land-use
    shares and daytime population. Population density and daytime population are logged
    (both have extreme right tails: one Edgewater tract has 2.4 times the next-highest
-   density). Min-max scaled on each analysis sample.
+   density). Min-max scaled on each analysis sample. Median household income is
+   suppressed by the ACS in 11 tracts; `01_tract_table` imputes it from a linear regression
+   of log income on 11 socioeconomic covariates (poverty, college, no_highschool, in_labor,
+   unemployed, black_pop, hispanic_pop, asian_pop, num_households, m_eld, f_eld), fit on
+   the other 778 tracts (5-fold cross-validated R² 0.805). Flag `median_income_imputed`;
+   tracts, values and fit in `tables/median_income_imputation.csv`.
 3. **Outcome.** Non-domestic violent incidents per resident per year, 2023–25. MALTS
    learns its metric on the standardized (z-scored) rate; effects are reported per 1,000
    residents per year and in outcome SDs.
@@ -76,7 +87,9 @@ about 400 lines four times; each function is documented where it is defined.
    heuristic ((q.975 − q.025)/4)² from gradient-boosting quantile fits. 95% CI = ATE ±
    1.96 SE.
 7. **Rings.** Violent incidents per km² per year in 50 m rings out to 400 m, ring area
-   clipped to the city. Treated tracts: around each included structure (averaged within the
+   clipped to the city limits ∩ the 792 city tracts (the area the incident data cover:
+   CPD records nothing past the city limits, and `04_crime` keeps only incidents in the
+   city tracts). Treated tracts: around each included structure (averaged within the
    tract). Control tracts: around 20 random points on counted OSM streets inside the tract,
    at least 400 m from any structure of the type. Ring CATEs and ATEs reuse the tract-level
    match groups and pruning.
@@ -90,7 +103,8 @@ about 400 lines four times; each function is documented where it is defined.
   regularizer swamps the loss and the weights stayed at 1 (no metric learned). Fit on the
   standardized rate instead.
 - **Convergence:** COBYLA's default 1,000 function evaluations stop before convergence with
-  30 covariates (folds need about 4,500 to 21,000). The cap is now 100,000, and each
+  30 covariates (37 of the 38 folds needed more: 881 to 26,258 evaluations, median about
+  11,000). The cap is now 100,000, and each
   notebook reports how many folds converged.
 - **Reproducibility:** pymalts built its covariate list with `list(set(...))`, whose order
   changes between Python processes, so the same seed gave different fits. The vendored copy
