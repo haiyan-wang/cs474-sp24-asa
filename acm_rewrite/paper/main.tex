@@ -1,4 +1,4 @@
-%% Anonymous Eyes on the Street: ACM sigconf submission.
+%% Eyes on the Street or Crowds on the Street?: ACM sigconf submission.
 %% Build: latexmk -pdf main.tex   (figures: python figures/make_figures.py)
 \documentclass[sigconf,review,anonymous]{acmart}
 
@@ -13,6 +13,7 @@
 
 \usepackage{amsmath}
 \usepackage{array}
+\emergencystretch=1em
 
 %% Read generated table rows with the TeX primitive, so \midrule and \bottomrule work after them.
 \makeatletter
@@ -26,7 +27,7 @@
 
 \begin{document}
 
-\title{Anonymous Eyes on the Street}
+\title{Eyes on the Street or Crowds on the Street? Matching Estimates for Four Urban Structures in Chicago}
 
 \author{Anonymous Author(s)}
 \affiliation{%
@@ -34,7 +35,7 @@
   \country{Anonymous Country}}
 
 \begin{abstract}
-Urban crime is highly localized in space, and a growing body of research suggests that targeted changes in the built environment can help to reduce future crimes. Many, often contradictory theories of this type of place-based criminogenesis have been proposed in the literature, and although some have garnered substantial popular attention, empirical evidence for predictions from these theories has been mixed. More recent evidence from randomized control trials provides a more robust set of insights into how place-based interventions in the built environment can improve community health, including by reducing crime. However, due to costs and administrative burdens, it can be difficult to assess the external validity of these trials through direct replication. Instead, we apply MALTS, an interpretable statistical matching method, to publicly available data from Chicago to estimate how four common structures that draw foot traffic (\Lstation{} rail stations, libraries, public schools, and bars) affect non-domestic violent crime in 2023--25. We match census tracts on 30 pre-period (2018--22) covariates that describe demographic composition, the built environment, past violent crime, and daytime population. At the tract level, no structure type has a detectable effect on violent crime per resident. Locally, violent crime density is elevated close to \Lstation{} stations, bars, and libraries, mostly within 100\,m, and falls to the level around matched control points within 200--350\,m; within 50\,m of a station it is about six times that level. Public schools show no such elevation. 
+Urban crime is highly localized in space, and a growing body of research suggests that targeted changes in the built environment can help to reduce future crimes. Many, often contradictory theories of this type of place-based criminogenesis have been proposed in the literature, and although some have garnered substantial popular attention, empirical evidence for predictions from these theories has been mixed. More recent evidence from randomized control trials provides a more robust set of insights into how place-based interventions in the built environment can improve community health, including by reducing crime. However, due to costs and administrative burdens, it can be difficult to assess the external validity of these trials through direct replication. Instead, we apply MALTS, an interpretable statistical matching method, to publicly available data from Chicago to estimate how four common structures that draw foot traffic (\Lstation{} rail stations, libraries, public schools, and bars) affect non-domestic violent crime in 2023--25. We match census tracts on 30 pre-period (2018--22) covariates that describe demographic composition, street layout, land use, past violent crime, and daytime population. At the tract level, \Lstation{} stations raise violent crime by 1.24 incidents per 1,000 residents per year (95\% CI 0.72 to 1.76), libraries and bars lower it (by 0.83 and 0.43), and the estimate for public schools is small and borderline. Locally, violent crime density is elevated around stations, bars, and libraries, most steeply within 100\,m, and the difference from matched control points vanishes beyond 300\,m (stations), 200\,m (bars), and 100\,m (libraries); within 50\,m of a station, density is nearly six times that around control points. Around public schools, density is slightly higher within 50\,m and lower than around control points at 50--150\,m.
 \end{abstract}
 
 \begin{CCSXML}
@@ -71,10 +72,11 @@ Urban crime is highly localized in space, and a growing body of research suggest
 
 Violent crime in cities is highly concentrated, occurring persistently over time in localized clusters~\cite{andresen2016trajectories,sherman1989hot,weisburd2015law}. Understanding where and why crime concentrates in urban settings remains a central challenge for public policy and criminology. In this study, we focus on the role of urban structures that draw significant foot traffic as criminogenic factors. The built environment has featured prominently in theories of urban crime for decades. In her seminal work \emph{The Death and Life of Great American Cities}, Jane Jacobs hypothesized that public order could be maintained through urban design that encouraged more ``eyes on the street,'' i.e., creating natural surveillance by constructing highly visible public areas that draw consistent human activity~\cite{jacobs1961death}. We revisit Jacobs' theory by analyzing crime incidence around four ubiquitous urban structures that attract significant foot traffic: \Lstation{} (rapid transit) stations, libraries, public schools, and bars.
 
-We make two primary contributions to the existing literature. First, Jacobs was most focused on activity in residential neighborhoods where social dynamics and interpersonal ties are important factors in establishing and maintaining social control. In contrast, we analyze foot traffic that is, to varying degrees, anonymous. That is, we ask whether eyes on the street can still deter crime when the eyes in question do not consider the people to be their neighbors nor the location their neighborhood. Second, we address a significant methodological limitation in the existing body of literature. Crime is highly confounded by structural factors, namely socioeconomic and demographic composition~\cite{stucky2016intra,entorf2000socioeconomic}, but previous efforts either neglect to control for these factors or employ uninterpretable methods that obscure how treated and control units are compared (e.g., \cite{rosenfeld2019crime,macdonald2018schools,burgason2017close,caplan2017context,barnum2017kaleidoscope}). We address this shortfall by applying MALTS~\cite{parikh2022malts}, an interpretable statistical matching framework, to control for demographic composition, the built environment, past violent crime, and daytime population. In addition to generating faithful matched groups, MALTS learns a simple distance metric that shows which covariates drive the matches. We conduct our analysis on data from Chicago and test whether the effects of the four structure types follow an ordering by anonymity that we specified before estimation. We describe our design in Section~\ref{sec:design} and our estimators in Section~\ref{sec:estimation}.
+Theory makes competing predictions about such structures. On Jacobs' account, the people they draw are watchers, so more foot traffic should deter crime. Routine activity theory and crime pattern theory instead predict more crime where structures bring people together, because offenders and suitable targets converge there~\cite{cohen1979social,brantingham1995criminality,bernasco2011robberies}. Jacobs also tied natural surveillance to residents and shopkeepers who know the street, whereas the foot traffic we study is, to varying degrees, anonymous. \Lstation{} stations move large numbers of strangers through a place; libraries draw a mix of regular visitors and strangers; bars draw regulars and are run by staff who act as place managers~\cite{linning2019neo}; and schools draw the same students and staff every day. Transit riders who repeatedly see the same faces may even act as guardians~\cite{zahnow2021girl}. This contrast motivates our first contribution: we estimate the effects of four structures whose foot traffic ranges from largely anonymous to largely familiar, motivated by the question of whether anonymous eyes on the street still deter crime. We do not measure anonymity, so our design does not separate it from other differences between the structures.
 
-Our analysis reveals three findings. First, at the census tract level, none of the four
-structure types has a detectable effect on violent crime per resident. Second, violent crime density is elevated in close proximity to \Lstation{} stations, bars, and libraries, and this difference decays rapidly with distance, reaching the level around matched control points within 200--350\,m; schools show no such elevation. Third, the local effects are largest for stations, the most anonymous structure type, and smallest for schools, the least anonymous, but the effects for libraries and bars are reversed relative to our predicted ordering. Taken together, these results suggest that foot traffic alone is not sufficient to deter crime and are consistent with an account in which the familiarity of the people on the street matters; they do not, however, isolate anonymity from other differences between the structure types (Section~\ref{sec:limitations}). More detail is given in Section~\ref{sec:results}.
+Second, we address confounding more broadly than prior work. Structures are not placed at random, and we match on five groups of pre-period covariates, each a plausible confounder: demographic composition, which captures structural disadvantage~\cite{stucky2016intra,entorf2000socioeconomic}; past violent crime, which stands in for persistent unobserved causes, since crime concentrates in the same places over time~\cite{andresen2016trajectories,weisburd2015law}; street layout, which shapes movement, concealment, and escape routes; land use, since nonresidential land draws activity and weakens informal control~\cite{browning2010commercial,taylor1995street}; and daytime population, a measure of exposure under routine activity theory~\cite{cohen1979social}. Prior studies control for some of these groups (e.g., \cite{rosenfeld2019crime,macdonald2018schools,burgason2017close,caplan2017context,barnum2017kaleidoscope}); the closest design, \citet{groff2014criminogenic}, adjusts for disadvantage, residential stability, ethnic composition, nearby crime, population, and street type with regression. To our knowledge, none controls for all five groups jointly. We do so with MALTS~\cite{parikh2022malts}, an interpretable matching method that needs no regression functional form and learns a distance metric showing which covariates drive the matches. For each structure type, we estimate the average effect, over the retained Chicago census tracts, of containing at least one such structure on non-domestic violent crime \perK{}, and on violent crime density (incidents \perkm{}) in 50\,m rings around the structures. These estimates are causal effects under two assumptions: no unmeasured confounding given the 30 covariates, and overlap, which we enforce by pruning tracts without close matches. We describe our design in Section~\ref{sec:design} and our estimators in Section~\ref{sec:estimation}.
+
+We find that \Lstation{} stations raise violent crime per resident in their tract, while libraries and bars lower it; the estimate for public schools is small and borderline. Near the structures, violent crime density is elevated around stations, bars, and libraries and decays within a few hundred meters; around schools it is slightly higher within 50\,m and lower than around control points at 50--150\,m. For libraries and bars, the two scales point in opposite directions: less violent crime per resident in the tract, but more per unit area right around the structure. The two outcomes have different denominators, and our design does not identify a mechanism for this contrast. The results fit neither theoretical prediction alone: foot traffic neither uniformly deters nor uniformly attracts violent crime, and its effect differs with the structure that draws it, although the design does not isolate anonymity from other differences between the structure types (Section~\ref{sec:limitations}). Section~\ref{sec:results} gives the details.
 
 %% =====================================================================================
 \section{Related Work}
@@ -88,22 +90,23 @@ Jacobs' work has often been linked to Oscar Newman and Defensible Space Theory (
 
 Like DST, Broken Windows Theory (BWT) also hypothesizes a link between urban design and social control that arises from peoples' perception of space. BWT argues that signs of social disorder such as abandoned properties, rampant graffiti, or broken windows create a sense of danger which incentivizes crime in surrounding areas by reducing public activity and weakening social ties~\cite{wilson1982broken}. Empirical studies have yielded mixed results on the association between social disorder and crime~\cite{welsh2015reimagining,obrien2019looking}, but BWT has nevertheless motivated a number of new policing strategies in various cities aimed at reducing the prevalence of these indicators. Unsurprisingly, these strategies, many of which aggressively pursue misdemeanors like vandalism in an attempt to maintain ``order''~\cite{harcourt2001illusion}, have proven controversial, with mixed evidence as to their effectiveness~\cite{braga2008policing,harcourt2006broken,kelling2001police,obrien2019looking}.
 
-DST and BWT both hypothesize a link between urban design and crime that rests on how design choices affect peoples' perceptions of their surroundings. Similarly, Jacobs' original work emphasized that the effectiveness of eyes on the street requires social ties and community cohesion. Jacobs was particularly concerned with activity in mixed-use residential neighborhoods wherein dense, residential developments are interspersed with diverse and evenly-distributed commercial ventures. The combination of the two leads to consistent activity by ``natural proprietors'' (residents and business owners), and Jacobs argues that, beyond generating natural surveillance, this activity invariably leads to social interactions that foster a sense of trust and mutual support between members of a neighborhood~\cite{jacobs1961death}. The effect of natural surveillance is contingent on this cohesion, as common values and shared goals give rise to a collective willingness to establish and maintain social control. This effect was later termed ``collective efficacy''
-by~\citet{sampson1997neighborhoods}.
+DST and BWT both hypothesize a link between urban design and crime that rests on how design choices affect peoples' perceptions of their surroundings. Similarly, Jacobs' original work emphasized that the effectiveness of eyes on the street requires social ties and community cohesion. Jacobs was particularly concerned with activity in mixed-use residential neighborhoods wherein dense, residential developments are interspersed with diverse and evenly-distributed commercial ventures. The combination of the two leads to consistent activity by ``natural proprietors'' (residents and business owners), and Jacobs argues that, beyond generating natural surveillance, this activity invariably leads to social interactions that foster a sense of trust and mutual support between members of a neighborhood~\cite{jacobs1961death}. The effect of natural surveillance is contingent on this cohesion, as common values and shared goals give rise to a collective willingness to establish and maintain social control. This effect was later termed ``collective efficacy'' by~\citet{sampson1997neighborhoods}.
 
 Sampson measures cohesion via survey with a Likert-type scale and finds that cohesion is negatively correlated with both perceived danger and actual violent crime rates~\cite{morenoff2001neighborhood,sampson1999systematic,sampson1997neighborhoods}. \citet{browning2017ecological} measure social ties by overlap in routine-activity networks and similarly find that neighborhoods with stronger social ties have lower violent and property crime rates while areas with more nonresident visitors experience higher property crime. This latter finding suggests that anonymity and the presence of ``strangers'' within a community has a negative effect on social cohesion and by extension on the strength of social control exerted by eyes on the street. This hypothesis is examined by \citet{taylor1995street}, who refer to it as the ``territorial'' model of social control and find a significant positive correlation between nonresidential land use and physical deterioration.
 
-The correlation between nonresidential land use and physical deterioration suggests an overall reduction in social control, which may also lead to an increase in crime. However, \citet{taylor1995street} do not investigate this directly. In this work, we ask whether the social control exerted by eyes on the street exists when the eyes in question are anonymous,  i.e., they lack the cohesion and familiarity described by Jacobs, Sampson, and others.
+The correlation between nonresidential land use and physical deterioration suggests an overall reduction in social control, which may also lead to an increase in crime. However, \citet{taylor1995street} do not investigate this directly. This literature motivates our question of whether the social control exerted by eyes on the street exists when the eyes in question are anonymous, i.e., they lack the cohesion and familiarity described by Jacobs, Sampson, and others.
+
+Routine activity theory makes a competing prediction. Crime occurs when motivated offenders and suitable targets converge in the absence of capable guardians~\cite{cohen1979social}, so places that bring many people together can raise crime even if some of those people watch. Crime pattern theory distinguishes crime generators, which draw many people for ordinary reasons, from crime attractors, which draw offenders because of known opportunities~\cite{brantingham1995criminality}. In Chicago, \citet{bernasco2011robberies} find more street robberies in blocks with generators and attractors, including bars and high schools.
 
 \subsection{Empirical Work}
 
 Risk terrain modeling (RTM), which consists of training a spatial regression model to predict crime counts as a function of features of interest, has been applied extensively to understand the effects of various urban structures on crime. For example, \citet{barnum2017kaleidoscope} examine whether activity-generating features have consistent relationships with robbery across several cities. They find that structures including bus stops, grocery stores, and liquor stores are associated with elevated robbery risk across all studied cities, but the magnitude and spatial extent of these associations vary substantially across jurisdictions. \citet{caplan2017context} similarly find that robbery risk is shaped by combinations of activity-generating features that create distinct criminogenic behavior settings. However, these methods are not able to deal with confounding socioeconomic factors that plausibly influence both the location of these features and crime.
 
+\citet{piza2017place} also apply RTM without structural controls and find that factors such as disorder calls, foreclosures, multifamily housing, hotels and motels, parks, restaurants, and commercial zoning are associated with vehicle theft. In contrast to the previous studies, they look for correlations between crime risk and structural characteristics such as poverty, population density, mobility, racial heterogeneity, education, and the concentration of young men. They find that the magnitude of the same risk factor depends on surrounding confounders. Crucially, this study is associative (not causal) and deals only with vehicle theft.
 
-\citet{piza2017place} also apply RTM without structural controls and find that factors such as disorder calls,  foreclosures, multifamily housing, hotels and motels, parks, restaurants, and commercial zoning are associated with vehicle theft. In contrast to the previous studies, they look for correlations between crime risk and structural characteristics such as poverty, population density, mobility, racial heterogeneity, education, and the concentration of young men. They find that the magnitude of the same risk factor depends on surrounding confounders. Crucially, this study is associative (not causal) and deals only with vehicle theft.
+\citet{macdonald2021reducing} analyze a randomized control trial (RCT) as part of a vacant-lot greening program in Philadelphia, and find that remediating blighted lots reduces total crime, public order offenses, drug offenses, and robbery. Importantly, they observe that the crime-reduction benefits of lot greening are smaller near train stations and alcohol outlets, which generate substantial anonymous activity, but larger near active businesses, where merchants may function as place guardians or ``natural proprietors.'' Although RCTs are the gold-standard for causal inference, the costs of replicating these types of experiments in other cities can be prohibitive, making tools from observational causal inference a natural choice.
 
-\citet{macdonald2021reducing} analyze a randomized control trial (RCT) as part of a vacant-lot greening program in Philadelphia, and find that remediating blighted lots reduces total crime, public order offenses, drug offenses, and robbery. Importantly, they observe that the crime-reduction benefits of lot greening are smaller near train stations and alcohol outlets, which generate substantial anonymous activity, but larger near active businesses, where merchants may function as place guardians or ``natural proprietors.'' Although RCTs are the gold-standard for causal inference, the costs of replicating these types of experiments in other cities can be prohibitive, making tools from observational causal inference a natural
-choice.
+Quasi-experimental studies of transit exploit station closures, strikes, and openings, which identify effects more directly than matching, and their evidence is mixed. Temporary rail station closures in Washington, DC reduced crime near other stations on the same line~\cite{phillips2015transit}, and station closures during transit strikes in Philadelphia reduced crime, mostly violent crime, within 100\,m~\cite{wu2021septa}. In contrast, rail openings and strikes in Los Angeles~\cite{ridgeway2017rail} and light rail openings in Charlotte~\cite{billings2011light} did not increase crime.
 
 \citet{browning2010commercial} use regression models to directly test Jacobs' claim that mixed residential and commercial land use can reduce crime. They find that commercial and residential density has a curvilinear relationship with homicide and aggravated assault: increases in mixed use are associated with at first increasing but eventually decreasing levels of violence. However, robbery is positively and linearly associated with density. They control for measures of neighborhood disadvantage, residential instability, racial composition, population density, and prior violent crime. Our study focuses on non-residential structures, and we ask how the presence of a structure (a binary variable, in contrast to density, which is continuous) affects surrounding crime. However, applying the more flexible matching methods to the residential data used by \citet{browning2010commercial}, rather than the basic regression models they use, is an interesting direction for future work.
 
@@ -114,56 +117,37 @@ Our methodology draws heavily from \citet{groff2014criminogenic}, who analyze th
 \label{sec:design}
 %% =====================================================================================
 
-We estimate the effect of four structure types on violent crime in Chicago census tracts, matching tracts on characteristics measured before the outcome window. This section defines the hypotheses, sample, treatments, outcomes, and matching covariates; Section~\ref{sec:estimation} describes the estimators.
-
-\subsection{Hypotheses}
-\label{sec:hypotheses}
-
-We test two hypotheses, both stated before any outcome was estimated.
-
-\textbf{H1 (effects).} The presence of each structure type changes non-domestic violent crime, both in the tract that contains it (per resident) and in rings around the structure (per unit area).
-
-\textbf{H2 (anonymity ordering).} Effects follow the anonymity of the foot traffic each structure draws, from most to least anonymous: \Lstation{} stations $>$ libraries $>$ bars $>$ public schools. \Lstation{} stations move large volumes of riders who are strangers to each other and to the neighborhood, at regular times and along the same routes. Libraries are open to anyone and draw a mix of regular visitors and strangers. Bars draw many repeat patrons and are run by a licensee and staff who act as place  managers~\cite{linning2019neo}. Schools draw the same students, teachers, and parents every day. Evidence against H2 is a less anonymous type showing an equal or larger effect than a more anonymous one. We do not measure anonymity, so our claims about it are limited to this ordering.
+We estimate the effect of four structure types on violent crime in Chicago census tracts, matching tracts on characteristics measured before the outcome window. This section defines the sample, treatments, outcomes, and matching covariates; Section~\ref{sec:estimation} describes the estimators. Code and processed data are available~\cite{code2026repo}.
 
 \subsection{Setting, Periods, and Sample}
 \label{sec:sample}
 
-We study one city, Chicago, because the presence of every structure during the outcome window can be verified there from dated public records (Section~\ref{sec:treatments}). Other appealing city candidates, such as New York City, do not have the data we require for our study. Matching covariates come from a \emph{pre-period}, 2018--22; the outcome and structure presence come from the \emph{outcome window}, 2023--25. Covariates therefore precede the outcome, so 2023--25 crime cannot have shaped them. The outcome window is a single post-pandemic period because the 2020 lockdowns largely switched off the foot traffic that our mechanism relies on. Our results therefore describe the post-pandemic city, while the pre-period includes the 2020--21 rise in violent crime.
+We study Chicago because the presence of every structure during the outcome window can be verified there from dated public records (Section~\ref{sec:treatments}). Matching covariates come from a \emph{pre-period}, 2018--22; the outcome and structure presence come from the \emph{outcome window}, 2023--25. Covariates therefore precede the outcome, so 2023--25 crime cannot have shaped them. The outcome window starts after the pandemic because the 2020 lockdowns largely switched off the foot traffic our question concerns: \Lstation{} rail ridership fell by about two-thirds in 2020~\cite{cta2021ridership}. Violent crime declined during the window~\cite{crimelab2025trends}, a citywide trend that treated and control tracts share. Our results therefore describe the post-pandemic city, while the pre-period includes the 2020--21 rise in violent crime~\cite{ap2022deadliest}.
 
-The units are 2020 census  tracts~\cite{census2020tiger} with more than half of their land area inside the city  limits~\cite{chicago2026boundaries} (792 tracts). Restricting to the city matters because the police data cover only the city; suburban tracts would otherwise enter as spurious zero-crime controls. We drop tracts with fewer than 500 residents, which removes only the 3 tracts with no residents and leaves 789. All data are attached to 2020 tract boundaries, and all areas and distances are computed in a projected coordinate system (UTM zone 16N, meters).
+The units are 2020 census tracts~\cite{census2020tiger} with more than half of their land area inside the city limits~\cite{chicago2026boundaries} (792 tracts). Restricting to the city matters because the police data cover only the city; suburban tracts would otherwise enter as spurious zero-crime controls. We drop tracts with fewer than 500 residents, which removes only the 3 tracts with no residents and leaves 789. All data are attached to 2020 tract boundaries, and all areas and distances are computed in a projected coordinate system (UTM zone 16N, meters).
 
 \subsection{Treatments}
 \label{sec:treatments}
 
 \begin{table*}[t]
-  \caption{Treatments. A structure counts if it was present at some point in 2023 and at some point in 2025. Treated tracts are among the 789 study tracts; the share of  study tracts is in parentheses.}
+  \caption{Treatments. A structure counts if it was present at some point in 2023 and at some point in 2025. Treated tracts are among the 789 study tracts; the share of study tracts is in parentheses.}
   \label{tab:treatments}
   \small
   \begin{tabular}{@{}l>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.36\textwidth}rr@{}}
     \toprule
     Type & Locations & Present in year $Y$ if \dots & Included & Treated tracts \tabularnewline
     \midrule
-    \Lstation{} stations & CTA list of \Lstation{} stops~\cite{cta2026stops}, collapsed to stations
-      & riders entered on some day of $Y$ (CTA daily entries~\cite{cta2026entries})
-      & 141 of 144 & 95 (12\%) \tabularnewline
-    Libraries & Chicago Public Library branches~\cite{cpl2026libraries}
-      & visitors recorded in some month of $Y$, matched by branch name; one branch reviewed by hand
-      & 80 of 82 & 80 (10\%) \tabularnewline
-    Public schools & CPS school location lists, SY2022--23 to SY2025--26~\cite{cps2026schools}
-      & on a list for a school year that includes $Y$; schools whose listed position moved more
-        than 100\,m are excluded unless the building is unchanged
-      & 645 of 651 & 445 (56\%) \tabularnewline
-    Bars & Business licenses of type Tavern~\cite{bacp2026licenses}, grouped into locations
-      & a Tavern license at the location has a term overlapping $Y$; renewals and owner changes
-        linked by normalized address, then by position within 20\,m
-      & 746 of 802 & 350 (44\%) \tabularnewline
+    \Lstation{} stations & CTA list of \Lstation{} stops~\cite{cta2026stops}, collapsed to stations & riders entered on some day of $Y$ (CTA daily entries~\cite{cta2026entries}) & 141 of 144 & 95 (12\%) \tabularnewline
+    Libraries & Chicago Public Library branches~\cite{cpl2026libraries} & visitors recorded in some month of $Y$, matched by branch name; one branch reviewed by hand & 80 of 82 & 80 (10\%) \tabularnewline
+    Public schools & CPS school location lists, SY2022--23 to SY2025--26~\cite{cps2026schools} & on a list for a school year that includes $Y$; schools whose listed position moved more than 100\,m are excluded unless the building is unchanged & 645 of 651 & 445 (56\%) \tabularnewline
+    Bars & Business licenses of type Tavern~\cite{bacp2026licenses}, grouped into locations & a Tavern license at the location has a term overlapping $Y$; renewals and owner changes linked by normalized address & 778 of 840 & 351 (44\%) \tabularnewline
     \bottomrule
   \end{tabular}
 \end{table*}
 
 We analyze each structure type separately (Table~\ref{tab:treatments}). Bars are locations licensed as taverns, whose main business is alcohol; restaurants that serve alcohol hold other licenses. Public schools include every school on the Chicago Public Schools lists, charter and contract schools included. Opening dates are unknown for most structures, which is why we match tracts instead of comparing them before and after an opening, and we require presence throughout the window: a structure counts if it was present at some point in 2023 and at some point in 2025. Three \Lstation{} stops fail this rule (one opened in 2024 and two reopened in 2025 after reconstruction), as do the two libraries that had no visitors (a newly built branch and one closed for years) and nine schools (three that closed or opened during the window and six that moved). We checked the moved schools by hand and kept three whose building did not change (one address typo and two schools listed under different addresses of the same building).
 
-A tract is \emph{treated} if it contains at least one included structure of the type and is a \emph{control} otherwise. Every structure type has many control tracts, so we do not cut counts at a threshold; a tract with four bars counts the same as a tract with one. Control tracts in which a structure of the type stood for only part of 2023--25 are dropped from that type's analysis (stations had 2, libraries had 0, schools had 3, bars had 14), so that controls are unexposed throughout. Figure~\ref{fig:maps} maps the treated tracts and included structures.
+A tract is \emph{treated} if it contains at least one included structure of the type and is a \emph{control} otherwise. Every structure type has many control tracts. Control tracts in which a structure of the type stood for only part of 2023--25 are dropped from that type's analysis (stations had 2, libraries had 0, schools had 3, bars had 14), so that controls are unexposed throughout. Figure~\ref{fig:maps} maps the treated tracts and included structures.
 
 \begin{figure*}[t]
   \centering
@@ -178,25 +162,29 @@ A tract is \emph{treated} if it contains at least one included structure of the 
 
 Crime data are the incidents reported to the Chicago Police Department (CPD)~\cite{cpd2026crimes}. We count violent crimes under the FBI definition~\cite{fbi2019violent}, using CPD's FBI offense codes: murder and nonnegligent manslaughter (01A), criminal sexual assault (02), robbery (03), aggravated assault (04A), and aggravated battery (04B). Simple assault and simple battery fall outside this definition and are not counted. We exclude incidents that CPD flags as domestic, both in the outcome and in the past-crime covariate, because they mostly occur in homes, where foot traffic near a structure is an unlikely cause. Records without coordinates cannot be placed: they are 11--12\% of criminal sexual assaults and under 1\% of the other offenses, so sexual assaults are undercounted. We also drop the 450 located records that fall outside every city tract. This leaves 96,785 incidents in 2018--22 and 59,769 in 2023--25. CPD shifts each incident's position within its block for privacy, so positions are accurate to the block.
 
-The \emph{tract-level outcome} is the number of violent incidents in 2023--25 per resident per
-year, which we report \perK{} (mean 8.9, SD 8.6 across study tracts). The \emph{localized
-outcome} is violent crime density, incidents \perkm{}, in eight 50\,m rings out to 400\,m
-(Section~\ref{sec:localized_effects}).
+The \emph{tract-level outcome} is the number of violent incidents in 2023--25 per resident per year, which we report \perK{} (mean 8.9, SD 8.6 across study tracts). The \emph{localized outcome} is violent crime density, incidents \perkm{}, in eight 50\,m rings out to 400\,m (Section~\ref{sec:localized_effects}).
 
-\subsection{Matching Covariates} 
+\subsection{Matching Covariates}
 \label{sec:covariates}
 
-We match on 30 covariates in five groups, all measured in the pre-period (Appendix
-Table~\ref{tab:covariates}):
-\begin{itemize}
-  \item \emph{Demographics} (20) from the 2018--22 American Community Survey, via  NHGIS~\cite{nhgis2024}: population and density, households, age by sex, race and ethnicity,  education, labor force, unemployment, median household income, poverty, and male marital  status. We dropped shares that are exact linear combinations of others (e.g., female and white shares); the highest remaining variance inflation factor is about 17. The 11 suppressed median incomes are imputed by regression on the other demographics (cross-validated  $R^2=0.81$).
-  \item \emph{Past violent crime}: the 2018--22 rate, defined in the same way as the outcome. It stands in for unobserved, persistent causes of crime. Structures present in 2018--22 already affected this covariate, so matching on it biases the estimates toward zero.
-  \item \emph{Street layout} from OpenStreetMap~\cite{osm2022} as of 31 December 2022, through OSMnx~\cite{boeing2017osmnx}: intersection density, street length per km\textsuperscript{2}, the share of street length on major roads, and alley length per km\textsuperscript{2}. 
-  \item \emph{Land use} from the 2020 CMAP Land Use Inventory~\cite{cmap2020landuse}: 
-  residential, commercial, industrial, and open-space shares of land. We omit the institutional share, because schools and libraries are institutional parcels and that share would partly measure the treatment.
-  \item \emph{Daytime population} from LODES 2022~\cite{census2022lodes}: residents, minus jobs  held by residents, plus jobs located in the tract. It is a measure of exposure: under routine  activity theory, busier places bring together more potential offenders and  targets~\cite{cohen1979social}.
-\end{itemize}
-Population density and daytime population are logarithmic. Each analysis min-max scales the covariates on its own sample. 
+\begin{table}[t]
+  \caption{The 30 matching covariates, all measured in 2018--22 except where noted. Shares of residents unless stated otherwise.}
+  \label{tab:covariates}
+  \small
+  \begin{tabular}{@{}>{\raggedright}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.72\columnwidth}@{}}
+    \toprule
+    Group & Covariates (source) \\
+    \midrule
+    Demographics (20) & Residents; residents per km\textsuperscript{2} of land (log); households per resident; males 0--19, 20--64, 65+; females 0--19, 65+; Black; Asian and Pacific Islander; Hispanic or Latino (any race); adults 25+ without a high-school diploma; with an associate's degree or higher; in the labor force; unemployment rate; median household income; below the poverty line; males never married, married, divorced (ACS 2018--22 via NHGIS~\cite{nhgis2024}) \\
+    Past crime (1) & Non-domestic violent incidents per resident per year, 2018--22 (CPD~\cite{cpd2026crimes}) \\
+    Street layout (4) & Intersections of 3+ streets per km\textsuperscript{2}; km of street per km\textsuperscript{2}; share of street length on trunk, primary, or secondary roads; km of alleys per km\textsuperscript{2}; streets within 15\,m of a tract count for it (OpenStreetMap as of 31 Dec.\ 2022~\cite{osm2022}) \\
+    Land use (4) & Residential, commercial, industrial, and open-space shares of land (CMAP 2020~\cite{cmap2020landuse}) \\
+    Daytime population (1) & Residents $-$ jobs held by residents $+$ jobs in the tract, log (ACS; LODES 2022~\cite{census2022lodes}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We match on 30 covariates in five groups, all measured in the pre-period (Table~\ref{tab:covariates}). \emph{Demographics} come from the 2018--22 American Community Survey via NHGIS~\cite{nhgis2024}. We omit shares that other covariates determine exactly or nearly: they add little information to a match, and their weight in the learned metric would overlap with that of the covariates that determine them, which makes the metric harder to read. For example, the share of females aged 20--64 equals one minus the other five age-by-sex shares, and the White share is nearly determined by the Black, Asian and Pacific Islander, and Hispanic shares ($R^2=0.97$ across study tracts). The highest remaining variance inflation factor is about 18. The 11 suppressed median incomes are imputed by regression on the other demographics (cross-validated $R^2=0.81$). \emph{Past violent crime} stands in for unobserved, persistent causes of crime. Structures present in 2018--22 already affected it, so matching on it biases the estimates toward zero. \emph{Street layout} comes from OpenStreetMap~\cite{osm2022} as of 31 December 2022, through OSMnx~\cite{boeing2017osmnx}, and \emph{land use} from the 2020 CMAP Land Use Inventory~\cite{cmap2020landuse}. We omit the institutional land share, because schools and libraries are institutional parcels and that share would partly measure the treatment. \emph{Daytime population} from LODES 2022~\cite{census2022lodes} is a measure of exposure: under routine activity theory, busier places bring together more potential offenders and targets~\cite{cohen1979social}. We do not match on transit ridership, which control tracts lack, or on policing, which responds to crime. Population density and daytime population are logarithmic. Each analysis min-max scales the covariates on its own sample.
 
 %% =====================================================================================
 \section{Estimation}\label{sec:estimation}
@@ -205,45 +193,9 @@ Population density and daytime population are logarithmic. Each analysis min-max
 \subsection{Matching with MALTS}
 \label{subsec:malts}
 
-We use Matching After Learning to Stretch (MALTS)~\cite{parikh2022malts} to compare tracts with and without each structure type using the 30 pre-period covariates in Section~\ref{sec:covariates}. MALTS seeks ``almost-exact'' matches: close agreement on characteristics predictive of crime, while allowing larger differences on less predictive ones. Its explicit distance metric makes these comparisons interpretable, showing which covariates drive the matches and allowing match quality to be assessed (Section~\ref{subsec:treatment_effects}).
-
-For scaled covariate vectors $x$ and $x'$, MALTS learns the weighted Euclidean distance
-$d(x,x')=\bigl [ \sum_p w_p^2 (x_p-x'_p)^2 \bigr ]^{1/2}$,
-where a larger stretch $w_p$ makes differences on covariate $p$ more costly. MALTS chooses the stretches to minimize the error of $k_{\mathrm{train}}$-nearest-neighbor predictions of the \emph{outcome}, made separately among treated units and among control units, plus a penalty $C\lVert M\rVert^2$ with $M=\mathrm{diag}(w^2)$. In a separate estimation sample, each tract is matched to its $k_{\mathrm{est}}$ nearest treated and $k_{\mathrm{est}}$ nearest control tracts, where $k_{\mathrm{est}}$ is the estimation-stage neighbor count per group in each fit.
-
-We fit MALTS separately for each structure type on the standardized (z-scored) 2023--25 crime rate. On the raw scale, which is about 0.01 per resident, the penalty dominates the prediction loss and MALTS fails to learn. Following \citet{parikh2022malts}, we use repeated stratified $K$-fold cross-fitting: $K=5$ folds, repeated twice ($K=4$ for libraries, which have only 80 treated tracts). In each of the 10 (libraries: 8) fits, one fold trains the metric and the remaining folds form the estimation sample. A tract enters another's final \emph{match group} if selected in at least two fits, reducing the influence of idiosyncratic variation in any single learned metric. We use $C=1$, $k_{\mathrm{train}}=15$, $k_{\mathrm{est}}=20$, no reweighting, and COBYLA run to convergence (up to 100,000 evaluations).
-
-\subsection{Treatment Effects}
-\label{subsec:treatment_effects}
-
-For every tract $i$, treated or control, we estimate the conditional average treatment effect (CATE) as $\widehat{\tau}_i = \bar{Y}_{T_i} - \bar{Y}_{C_i}$, where $T_i$ and $C_i$ are the treated and control members of $i$'s match group (which includes $i$) and $\bar{Y}$ denotes a mean outcome. A match group's \emph{radius} is the largest stretched distance from $i$ to a member, using the metric averaged over fits. To restrict estimation to groups with small discrepancies under the learned metric, we prune tracts whose match-group radius exceeds the mean radius plus two standard deviations. The average treatment effect is the mean CATE over the $n$ retained tracts, $\widehat{\tau} = \frac{1}{n}\sum_i \widehat{\tau}_i$. Because it averages over treated and control tracts, it estimates the ATE over the retained sample, not the effect on the treated. We report it \perK{} and, for comparisons across types, in units of the outcome's standard deviation.
-
-\subsection{Localized Effects}
-\label{sec:localized_effects}
-
-Tract averages can hide effects concentrated near a structure, so we also estimate effects on crime density in rings: 0--50\,m, 50--100\,m, and so on to 350--400\,m. Density is the count of 2023--25 incidents in the ring, per km\textsuperscript{2} of ring area inside the city (rings that reach into Lake Michigan or past the city limits are clipped), per year. We use density rather than a rate per capita because population data is not accessible at the granularity needed for calculation within a ring, most certainly to protect anonymization.
-
-For a treated tract, the outcome is the mean ring density around the included structures in the tract. For a control tract, it is the mean around 20 points drawn at random, uniformly by length, along the counted streets inside the tract and at least 400\,m from any structure of the type. We place control points on streets because structures sit on streets and crime records snap to them, so points scattered around a tract's centroid would build a decay with distance into the comparison. The control tracts with no eligible street are left out of the ring comparisons. Ring CATEs and ATEs reuse the tract-level match groups and pruning.
-
-\subsection{Confidence Intervals}\label{sec:ci}
-
-We use the variance estimator of \citet{parikh2022malts}. Control tracts are reused across match groups, so CATEs that share members move together, and the estimator adds a covariance term for every pair of retained tracts:
-\begin{equation}\label{eq:var}
-\widehat{\mathrm{Var}}(\widehat{\tau}) = \frac{1}{n^2}\Big[\sum_i \widehat{\mathrm{Var}}(\widehat{\tau}_i)
-+ \sum_{i\neq k} s^2\Big(\frac{|T_i\cap T_k|}{|T_i|\,|T_k|} + \frac{|C_i\cap C_k|}{|C_i|\,|C_k|}\Big)\Big],
-\end{equation}
-where $s^2$ is the variance of the outcome across tracts. For
-$\widehat{\mathrm{Var}}(\widehat{\tau}_i)$
-we use a heuristic, $\big((q_{0.975}-q_{0.025})/4\big)^2$, where the quantiles come from gradient-boosting quantile regressions of the CATEs on the covariates. 95\% confidence intervals are $\widehat{\tau}\pm 1.96$ standard errors. The ring intervals apply the same estimator to the ring outcomes.
-
-The covariance term accounts for 99.9\% of the variance for every structure type, so the intervals rest on three assumptions with opposing effects. (i) Each shared member contributes the full outcome variance $s^2$, which includes systematic differences between tracts, not only noise; this makes the intervals conservative. (ii) Tract outcomes are treated as independent, which ignores spatial correlation between neighboring tracts; this makes them too narrow. (iii) The learned metric is treated as fixed, which ignores the uncertainty from learning it; this also makes them too narrow. The net direction is unknown. Standard errors clustered on Chicago's 77 community areas would address (ii), and we leave them to future work.
-
-%% =====================================================================================
-\section{Results}\label{sec:results}
-%% =====================================================================================
-
+%% Summary table defined here so that it floats to the top of the page before the Results.
 \begin{table*}[t]
-  \caption{Sample sizes, pruning, balance, and effects. Treated and control tracts analyzed are   the 789 study tracts minus controls with partial exposure. The pruning threshold is a radius in the learned metric. SMD: standardized mean difference over 30 covariates; ``after'' compares treated and control members within the match groups of retained tracts. 95\% CI: estimate $\pm$ 1.96 standard errors from Equation~\ref{eq:var}. Ring means are over retained tracts.}
+  \caption{Sample sizes, pruning, balance, and effects. Treated and control tracts analyzed are the 789 study tracts minus controls with partial exposure. The pruning threshold is a radius in the averaged metric. SMD: standardized mean difference over 30 covariates; ``after'' compares treated and control members within the match groups of retained tracts. Standard errors from Equation~\ref{eq:var}; 95\% CI: estimate $\pm$ 1.96 standard errors. Ring means are over retained tracts.}
   \label{tab:summary}
   \small
   \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
@@ -254,6 +206,44 @@ The covariance term accounts for 99.9\% of the variance for every structure type
     \bottomrule
   \end{tabular*}
 \end{table*}
+
+We use Matching After Learning to Stretch (MALTS)~\cite{parikh2022malts} to compare tracts with and without each structure type using the 30 pre-period covariates in Section~\ref{sec:covariates}. MALTS seeks ``almost-exact'' matches: close agreement on characteristics predictive of crime, while allowing larger differences on less predictive ones. Its explicit distance metric makes these comparisons interpretable, showing which covariates drive the matches and allowing match quality to be assessed (Section~\ref{subsec:treatment_effects}).
+
+For scaled covariate vectors $x$ and $x'$, MALTS learns the weighted Euclidean distance $d(x,x')=\bigl [ \sum_p w_p^2 (x_p-x'_p)^2 \bigr ]^{1/2}$, where a larger stretch $w_p$ makes differences on covariate $p$ more costly. MALTS chooses the stretches to minimize the error of $k_{\mathrm{train}}$-nearest-neighbor predictions of the \emph{outcome}, made separately among treated units and among control units, plus a penalty $C\lVert M\rVert^2$ with $M=\mathrm{diag}(w^2)$. In a separate estimation sample, each tract is matched to its $k_{\mathrm{est}}$ nearest treated and $k_{\mathrm{est}}$ nearest control tracts.
+
+We fit MALTS separately for each structure type on the standardized (z-scored) 2023--25 crime rate. On the raw scale, which is about 0.01 per resident, the penalty dominates the prediction loss and MALTS fails to learn. Following \citet{parikh2022malts}, we use repeated stratified cross-fitting: the tracts are split into two halves, stratified by treatment, and the split is repeated 10 times. In each of the 20 fits, the metric is learned on one half, and every tract in the other half is matched within that half using the fit's own metric, so each tract is matched 10 times. Tract $j$ joins tract $i$'s \emph{match group} if $j$ is among $i$'s $k_{\mathrm{est}}$ nearest treated or $k_{\mathrm{est}}$ nearest control tracts in at least 75\% of the fits in which both are in the matching half. Learning on half of the tracts keeps the metric stable across fits (the median correlation between two fits' covariate weight shares is 0.95--0.98), and the share rule keeps matches that recur across fits and drops those at the edge. Because the 15 nearest tracts within a half correspond to about the 30 nearest overall, a lower threshold would admit more distant members; we report a 50\% threshold as a sensitivity check. We use $C=1$, $k_{\mathrm{train}}=k_{\mathrm{est}}=15$, no reweighting, and COBYLA run to convergence (up to 100,000 evaluations).
+
+To summarize the 20 learned metrics, we average each covariate's stretch over the fits, giving the \emph{averaged metric} $\bar{M}=\mathrm{diag}(\bar{w}^2)$. It is not used for matching, which uses each fit's own metric. We use it for three things: the match-group radius that decides pruning (Section~\ref{subsec:treatment_effects}), the nearest neighbors in the variance estimate (Section~\ref{sec:ci}), and the covariate weight shares we report (Table~\ref{tab:weights}).
+
+\subsection{Treatment Effects}
+\label{subsec:treatment_effects}
+
+For every tract $i$, treated or control, we estimate the conditional average treatment effect (CATE) as $\widehat{\tau}_i = \bar{Y}_{T_i} - \bar{Y}_{C_i}$, where $T_i$ and $C_i$ are the treated and control members of $i$'s match group (which includes $i$) and $\bar{Y}$ denotes a mean outcome. A match group's \emph{radius} is the largest distance from $i$ to a member in the averaged metric (Section~\ref{subsec:malts}). To restrict estimation to groups with small discrepancies under the learned metric, we prune tracts whose match-group radius exceeds the mean radius plus two standard deviations. The average treatment effect is the mean CATE over the $n$ retained tracts, $\widehat{\tau} = \frac{1}{n}\sum_i \widehat{\tau}_i$. Because it averages over treated and control tracts, it estimates the ATE over the retained sample, not the effect on the treated. We report it \perK{}.
+
+\subsection{Localized Effects}
+\label{sec:localized_effects}
+
+Tract averages can hide effects concentrated near a structure, so we also estimate effects on crime density in rings: 0--50\,m, 50--100\,m, and so on to 350--400\,m. Density is the count of 2023--25 incidents in the ring, per km\textsuperscript{2} of ring area inside the 792 city tracts, where incident data exist (rings that reach into Lake Michigan or past the city limits are clipped), per year. We use density rather than a rate per capita because population data is not accessible at the granularity needed for calculation within a ring, most certainly to protect anonymization.
+
+For a treated tract, the outcome is the mean ring density around the included structures in the tract. For a control tract, it is the mean around 20 points drawn at random, uniformly by length, along the counted streets inside the tract and at least 400\,m from any structure of the type. We place control points on streets because structures sit on streets and crime records snap to them, so points scattered around a tract's centroid would build a decay with distance into the comparison. The control tracts with no eligible street are left out of the ring comparisons. Ring CATEs and ATEs reuse the tract-level match groups and pruning.
+
+\subsection{Confidence Intervals}\label{sec:ci}
+
+Each tract's outcome enters the CATE of every match group it belongs to, so CATEs that share members are correlated, and summing their variances alone would understate the variance of $\widehat{\tau}$. We model $Y_j=\mu(X_j,T_j)+\varepsilon_j$, with independent, mean-zero errors of variance $\sigma^2_j=\mathrm{Var}(Y_j\mid X_j,T_j)$, and condition on the tracts' covariates and treatment, the learned metrics, and the match groups. Then
+\begin{equation}\label{eq:var}
+\begin{aligned}
+\mathrm{Var}(\widehat{\tau}) &= \frac{1}{n^2}\Big[\sum_i \mathrm{Var}(\widehat{\tau}_i) + \sum_{i\neq k}\mathrm{Cov}(\widehat{\tau}_i,\widehat{\tau}_k)\Big] = \sum_j w_j^2\,\sigma^2_j,\\
+\mathrm{Var}(\widehat{\tau}_i) &= \sum_{j\in T_i}\frac{\sigma^2_j}{|T_i|^2} + \sum_{j\in C_i}\frac{\sigma^2_j}{|C_i|^2},\\
+\mathrm{Cov}(\widehat{\tau}_i,\widehat{\tau}_k) &= \sum_{j\in T_i\cap T_k}\frac{\sigma^2_j}{|T_i|\,|T_k|} + \sum_{j\in C_i\cap C_k}\frac{\sigma^2_j}{|C_i|\,|C_k|},
+\end{aligned}
+\end{equation}
+since two CATEs covary only through shared members. Here $w_j=\frac{1}{n}\sum_i \mathbf{1}[j\in T_i]/|T_i|$ for a treated tract $j$ (with $C_i$ for a control tract) is the weight of $j$'s outcome in $\widehat{\tau}$, so that $\widehat{\tau}=\sum_{j\,\mathrm{treated}} w_j Y_j-\sum_{j\,\mathrm{control}} w_j Y_j$. With a constant $\sigma^2$, the covariance part is the covariance term of \citet{parikh2022malts}, and the right-hand side of the first line is the conditional variance of a matching estimator~\cite{abadie2006large}.
+
+We estimate $\sigma^2_j$ as \citet{abadie2006large} do, $\widehat{\sigma}^2_j=\frac{J}{J+1}\big(Y_j-\bar{Y}_{\mathcal{N}_J(j)}\big)^2$, where $\mathcal{N}_J(j)$ is the set of the $J=4$ tracts nearest to $j$ in the averaged metric among tracts with the same treatment status. This lets the noise differ across tracts, as it should for a rate built from counts, whose noise rises with its level. The outcome's total variance across tracts would be the wrong plug-in: it counts as noise the differences between tracts that the covariates explain (a linear regression on the covariates and treatment has a cross-validated $R^2$ of 0.90), which matching holds fixed, and it would inflate the standard errors about threefold. The standard errors condition on the learned metrics and match groups. Refitting MALTS with other random splits would change the groups, and this fit noise is not included; averaging over 10 repeats reduces it. We do not bootstrap, because the standard bootstrap is inconsistent for nearest-neighbor matching with a fixed number of matches~\cite{abadie2008failure}. Confidence intervals (95\%) are $\widehat{\tau}\pm 1.96$ standard errors. The ring intervals apply the same estimator to each ring's outcomes, with $\widehat{\sigma}^2_j$ computed from those outcomes.
+
+%% =====================================================================================
+\section{Results}\label{sec:results}
+%% =====================================================================================
 
 \subsection{Matching}\label{sec:res-matching}
 
@@ -270,45 +260,50 @@ The covariance term accounts for 99.9\% of the variance for every structure type
   \end{tabular}
 \end{table}
 
-Every fit converged. In all four analyses the metric is dominated by past violent crime, which holds 46--58\% of the squared stretches; the residential land share is next, with 4--11\% (Table~\ref{tab:weights}). MALTS thus matches tracts primarily on their past violence, as a prognostic method should when past crime is the strongest predictor of future crime. After matching, the absolute SMD of past violent crime is 0.05--0.11 for every type, down from 0.45 for stations and 0.54 for bars. Balance on covariates with small stretches is weaker (Table~\ref{tab:summary}, Appendix Figure~\ref{fig:balance}): 25 of 30 covariates still have an absolute SMD above 0.1 for stations, 20 for bars, 14 for libraries, and 9 for schools. In particular, treated tracts remain busier and more commercial than their matched controls (daytime population SMD 0.20--0.27; commercial share 0.30 for stations and bars). Pruning removes 2--9\% of treated tracts and leaves 740--758 tracts per analysis. Match groups have a median of 30--36 members in each arm. Controls are reused heavily for schools and bars, where they are scarcer: a control used by a retained treated school tract appears in the groups of 45 such tracts on average (bars: 29; stations: 6; libraries: 4).
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/covariate_balance.pdf}
+  \caption{Covariate balance before and after matching: absolute standardized mean difference of each covariate between treated tracts and all controls (open circles) and between treated and control members of the match groups of retained tracts (filled). Both use the pooled SD before matching. Horizontal lines separate the five covariate groups.}
+  \Description{Four dot plots of absolute standardized mean differences for 30 covariates. Past violent crime moves close to zero after matching for every type; many other covariates stay above 0.1, especially for stations and bars.}
+  \label{fig:balance}
+\end{figure*}
+
+All 80 fits converged (767 to 30,585 evaluations). In all four analyses the metric is dominated by past violent crime, which holds 55--60\% of the squared stretches; the residential land share is next, with 6--11\% (Table~\ref{tab:weights}). MALTS thus matches tracts primarily on their past violence, as a prognostic method should when past crime is the strongest predictor of future crime. After matching, the absolute SMD of past violent crime is 0.04--0.12 for every type, down from 0.45 for stations and 0.54 for bars. Balance on covariates with small stretches is weaker (Table~\ref{tab:summary}, Figure~\ref{fig:balance}): 26 of 30 covariates still have an absolute SMD above 0.1 for stations, 16 for bars, 12 for libraries, and 10 for schools. In particular, treated tracts remain busier than their matched controls (daytime population SMD 0.14--0.26), and station and bar tracts remain more commercial (commercial share 0.25 and 0.27). Pruning removes 2--8\% of treated tracts and leaves 744--757 tracts per analysis. Match groups have a median of 18--24 treated and 16--19 control members. Controls are reused most for schools and bars, where they are scarcer: a control used by a retained treated school tract appears in the groups of 26 such tracts on average (bars: 16; stations and libraries: 3). Conversely, stations and libraries have few treated tracts, each in many groups: the effective number of treated tracts in the ATE, $1/\sum_j w_j^2$, is 58 for stations and 61 for libraries, against 237 for bars and 308 for schools.
+
+%% Ring figure defined here so that it floats to the top of the next page, before the references.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ring_ate.pdf}
+  \caption{Localized effects: the ATE on violent crime density (incidents \perkm{}, 2023--25) in 50\,m rings around structures, relative to rings around street points in matched control tracts, with 95\% confidence bands. Points sit at ring midpoints; labels give the 0--50\,m estimate and interval.}
+  \Description{Four line charts of the ring effect against distance. Stations start near 260 and fall to about zero by 300 meters; libraries and bars start near 70 and 100 and fall to about zero by 100 and 200 meters; schools start slightly above zero and dip below zero between 50 and 250 meters.}
+  \label{fig:rings}
+\end{figure*}
 
 \subsection{Tract-Level Effects}\label{sec:res-tract}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/tract_ate.pdf}
-  \caption{Tract-level ATE of each structure type on non-domestic violent crime, 2023--25, with
-  95\% confidence intervals; $n$ is the number of retained tracts. Types are ordered from most to
-  least anonymous (H2).}
-  \Description{Dot-and-interval plot of four tract-level effects; all four intervals cross zero.}
+  \caption{Tract-level effects on non-domestic violent crime, 2023--25. Violins show the distribution of CATEs across retained tracts; black dots and bars show the ATE and its 95\% confidence interval, also printed above each violin. The spread of CATEs is not the uncertainty of the ATE. $n$ is the number of retained tracts.}
+  \Description{Four violin plots of tract CATEs, one per structure type, with the ATE and its confidence interval drawn on each. The 'L' station interval lies above zero, the library and bar intervals lie below zero, and the school interval just touches zero.}
   \label{fig:tract}
 \end{figure}
 
-No structure type has a detectable effect on violent crime per resident at the tract level (Figure~\ref{fig:tract}). The point estimates are $+1.54$ incidents \perK{} for stations, $-0.77$ for libraries, $-0.58$ for bars, and $+0.41$ for schools, and every 95\% interval includes zero. Against an outcome SD of 8.6, the largest estimate is 0.18 SD. H1 therefore finds no support at the tract level.
+At the tract level, \Lstation{} stations raise violent crime by 1.24 incidents \perK{} (95\% CI 0.72 to 1.76), and libraries and bars lower it by 0.83 (CI 0.33 to 1.33) and 0.43 (CI 0.07 to 0.78) (Figure~\ref{fig:tract}). For public schools the estimate is $+0.37$, and it is borderline: its interval just includes zero ($-0.00$ to 0.75) and excludes it at a 50\% match-share threshold ($+0.43$, CI 0.07 to 0.78). The other three intervals exclude zero at both thresholds (50\%: stations $+1.30$, libraries $-0.91$, bars $-0.48$).
 
 \subsection{Localized Effects}\label{sec:res-rings}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/ring_ate.pdf}
-  \caption{Localized effects: the ATE on violent crime density (incidents \perkm{}, 2023--25) in 50\,m rings around structures, relative to rings around street points in matched control tracts, with 95\% confidence bands. Points sit at ring midpoints; labels give the 0--50\,m estimate and interval.}
-  \Description{Four line charts of the ring effect against distance. Stations start near 270 and fall to about zero by 300 meters; libraries and bars start near 70 and 100 and fall to zero by about 200 meters; schools stay near zero throughout.}
-  \label{fig:rings}
-\end{figure*}
+Close to the structures the picture changes (Figure~\ref{fig:rings}). Within 50\,m of an \Lstation{} station, violent crime density exceeds the density around matched control points by 259 incidents \perkm{} (95\% CI 191 to 328): 313 against 54, nearly six times the control level. The difference falls to 118 at 50--100\,m and 38 at 100--150\,m, and its interval first includes zero at 300--350\,m. Bars (97 at 0--50\,m, CI 77 to 117) and libraries (69, CI 24 to 115) show the same pattern on a smaller scale, and their differences are indistinguishable from zero beyond 200\,m (bars) and 100\,m (libraries). Schools differ: density is slightly higher within 50\,m (12, CI 2 to 22) and \emph{lower} than around control points at 50--100\,m ($-11$, CI $-16$ to $-6$), 100--150\,m ($-14$, CI $-19$ to $-8$), and 200--250\,m ($-7$, CI $-12$ to $-3$). The four types' estimates share control tracts, so we compare their intervals descriptively and do not test their differences formally.
 
-Close to the structures the picture changes (Figure~\ref{fig:rings}). Within 50\,m of an \Lstation{} station, violent crime density exceeds the density around matched control points by 268 incidents \perkm{} (95\% CI 210--326), about six times the control level of 55. The difference falls to 126 at 50--100\,m and 41 at 100--150\,m, and its interval first includes zero at 300--350\,m. Bars (98 at 0--50\,m, CI 75--122) and libraries (68, CI 45--91) show the same pattern on a smaller scale, and their differences are indistinguishable from zero beyond 100\,m (libraries) and 200\,m (bars). Schools differ: the 0--50\,m estimate is 11 (CI $-3$ to 26), and density is \emph{lower} than around control points at 50--100\,m ($-12$, CI $-21$ to $-3$) and 100--150\,m ($-13$, CI $-23$ to $-3$). The near-ring elevation around stations, bars, and libraries is thus confined to the immediate surroundings, which is why it does not register in tract averages.
-
-\subsection{The Anonymity Ordering}\label{sec:res-h2}
-
-At the tract level, the intervals of all four types overlap, so the data cannot order them. In the rings, where density has the same units for every type and the control levels are similar (50--59 incidents \perkm{} at 0--50\,m), the ordering holds at its ends: the station effect is larger than every other type's, with no overlap of intervals at 0--50\,m or 50--100\,m, and the school effect is the smallest. In the middle, bars (the less anonymous type under H2) show larger point estimates than libraries in both of the first two rings, although their intervals overlap. Under our stated criterion, this is evidence against H2 in full. We compare marginal intervals only: the four estimates share control tracts, so we do not report a formal test of their differences or adjust for multiple comparisons.
+For libraries and bars, the two scales point in opposite directions: violent crime per resident in the tract is lower, while density within 100--200\,m of the structure is higher. Stations are positive at both scales. The library estimate agrees with evidence that a new branch lowered nearby crime in Kansas City~\cite{ferreiraneto2025libraries}. The two outcomes have different denominators (residents and area), and our design does not identify a mechanism for the contrast, such as concentration of crime near the structure or displacement, so we report it descriptively.
 
 %% =====================================================================================
 \section{Limitations}\label{sec:limitations}
 %% =====================================================================================
 
-\textbf{Identification.} Matching removes confounding only by the 30 covariates. Treated tracts remain busier and more commercial than their matched controls, and daytime population counts only workers, not shoppers, riders, or visitors, and includes each structure's own staff. Residual differences in exposure would inflate the estimates, especially in the rings. Conversely, matching on past crime that structures already influenced biases the estimates toward zero. The structure types also differ in more than anonymity (hours of activity, alcohol, crowd size, guardianship by staff), so the ordering test cannot attribute differences to anonymity alone. Our demographic controls stand in for broader structural forces, such as racial segregation and housing market dynamics~\cite{linning2025race,bayer2017racial}, and should not be read literally.
+\textbf{Identification.} Matching removes confounding only by the 30 covariates. Treated tracts remain busier and more commercial than their matched controls, and daytime population counts only workers, not shoppers, riders, or visitors, and includes each structure's own staff. Residual differences in exposure would inflate the estimates, especially in the rings. Conversely, matching on past crime that structures already influenced biases the estimates toward zero. Reported crime also partly reflects police presence, which is likely higher around stations and bars and would inflate the estimates near them. The structure types differ in more than the anonymity of the people they draw (hours of activity, alcohol, crowd size, guardianship by staff), so differences between types cannot be attributed to anonymity alone. Our demographic controls stand in for broader structural forces, such as racial segregation and housing market dynamics~\cite{linning2025race,bayer2017racial}, and should not be read literally.
 
-\textbf{Inference and stability.} The confidence intervals rest on the assumptions in Section~\ref{sec:ci}, whose net effect is unknown. The learned metric is also unstable: the MALTS objective has many local optima, and in one schools fit, inputs that differed only by floating-point rounding led to a different optimum and shared only 65\% of matched pairs. Each estimate is therefore one draw over these optima. We have not yet refit across fold seeds to measure the resulting spread, and we report no placebo or robustness analyses.
+\textbf{Inference and stability.} The confidence intervals condition on the learned metrics and match groups (Section~\ref{sec:ci}). The MALTS objective has many near-equivalent optima: in one schools fit, inputs that differed only by floating-point rounding led to a different optimum that shared only 65\% of matched pairs. Learning each metric on half of the tracts and keeping only matches that recur across 10 repeated splits make the match groups less sensitive to any single optimum, but the remaining fit noise is not in the intervals. Beyond the match-share threshold, we report no robustness or placebo analyses.
 
 \textbf{Measurement.} Positions are accurate to the block, which blurs the 0--50\,m ring. Sexual assaults without coordinates (11--12\%) are missing. Control points lie on any counted street, whereas structures, and stations in particular, often sit on arterials, so part of the near-ring difference may reflect street type rather than the structure. OpenStreetMap tagging depends on local mappers: in a check of 1,000 points against the federal functional classification, 62\% of streets tagged as major in OpenStreetMap were arterials and 35\% were collectors.
 
@@ -318,52 +313,14 @@ At the tract level, the intervals of all four types overlap, so the data cannot 
 \section{Conclusion}
 %% =====================================================================================
 
-We study whether foot traffic generated by common urban structures (\Lstation{} stations, libraries, schools, and bars) produces the natural surveillance envisioned by Jane Jacobs when the people providing those ``eyes on the street'' are largely anonymous. Our matching approach builds on prior work in two ways: (1) we control for demographic composition, the built environment, past violent crime, and daytime population in a flexible and nonparametric manner; (2) we use an interpretable matching method whose learned metric and match groups can be inspected, applied to public observational data in place of a costly RCT. At the tract level we find no detectable effect of any structure type. Near the structures, violent crime density is elevated around \Lstation{} stations, bars, and libraries and decays within a few hundred meters, while schools show no elevation. The local effects are largest for the most anonymous structure and smallest for the least anonymous, but libraries and bars break the predicted order. Our findings are consistent with theories emphasizing the social dynamics of eyes on the street---familiarity and territoriality---and suggest that foot traffic alone is insufficient to deter crime, subject to the limitations above.
+We estimate how four common urban structures that draw foot traffic (\Lstation{} stations, libraries, schools, and bars) affect violent crime in Chicago, motivated by whether the ``eyes on the street'' envisioned by Jane Jacobs deter crime when the people providing them are largely anonymous. Our matching approach builds on prior work in two ways: (1) we control jointly for demographic composition, street layout, land use, past violent crime, and daytime population in a flexible and nonparametric manner; (2) we use an interpretable matching method whose learned metric and match groups can be inspected, applied to public observational data in place of a costly RCT. At the tract level, \Lstation{} stations raise violent crime per resident, libraries and bars lower it, and the estimate for schools is borderline. Near the structures, violent crime density is elevated around stations, bars, and libraries and decays within a few hundred meters, while around schools it is slightly higher within 50\,m and lower farther out. Foot traffic thus neither uniformly deters nor uniformly attracts violent crime: its effect differs with the structure that draws it, subject to the limitations above. These results are not a case for removing amenities, for increasing enforcement around them, or against siting public services in poor neighborhoods.
 
-%% Appendix figure defined here so that it floats to the top of the appendix page.
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/covariate_balance.pdf}
-  \caption{Covariate balance before and after matching: absolute standardized mean difference of each covariate between treated tracts and all controls (open circles) and between treated and control members of the match groups of retained tracts (filled). Both use the pooled SD before matching. Horizontal lines separate the five covariate groups.}
-  \Description{Four dot plots of absolute standardized mean differences for 30 covariates. Past violent crime moves close to zero after matching for every type; many other covariates stay above 0.1, especially for stations and bars.}
-  \label{fig:balance}
-\end{figure*}
+\section*{GenAI Usage Disclosure}
 
-%% =====================================================================================
-\appendix
-\section{Covariates and Balance}\label{app:covariates}
-%% =====================================================================================
-
-\begin{table}[H]
-  \caption{The 30 matching covariates, all measured in 2018--22 except where noted. Shares of
-  residents unless stated otherwise.}
-  \label{tab:covariates}
-  \small
-  \begin{tabular}{@{}>{\raggedright}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.72\columnwidth}@{}}
-    \toprule
-    Group & Covariates (source) \\
-    \midrule
-    Demographics (20) & Residents; residents per km\textsuperscript{2} of land (log); households
-      per resident; males 0--19, 20--64, 65+; females 0--19, 65+; Black; Asian and Pacific Islander; Hispanic or Latino; adults 25+ without a high-school diploma; with a bachelor's degree or higher; in the labor force; unemployment rate; median household income; below the poverty line; males never married, married, divorced (ACS 2018--22 via NHGIS~\cite{nhgis2024}) \\
-    Past crime (1) & Non-domestic violent incidents per resident per year, 2018--22
-      (CPD~\cite{cpd2026crimes}) \\
-    Street layout (4) & Intersections of 3+ streets per km\textsuperscript{2}; km of street per
-      km\textsuperscript{2}; share of street length on trunk, primary, or secondary roads; km of
-      alleys per km\textsuperscript{2}; streets within 15\,m of a tract count for it
-      (OpenStreetMap as of 31 Dec.\ 2022~\cite{osm2022}) \\
-    Land use (4) & Residential, commercial, industrial, and open-space shares of land (CMAP
-      2020~\cite{cmap2020landuse}) \\
-    Daytime population (1) & Residents $-$ jobs held by residents $+$ jobs in the tract, log
-      (ACS; LODES 2022~\cite{census2022lodes}) \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-
+We used Claude (Anthropic), an AI assistant, to help write and debug the analysis code and to edit the text of this paper. The authors reviewed all code, results, and text and take full responsibility for them.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
-
 
 \end{document}
 \endinput

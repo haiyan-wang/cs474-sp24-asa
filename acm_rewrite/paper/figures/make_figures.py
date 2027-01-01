@@ -37,9 +37,11 @@ GRID = "#e6e6e6"
 BLUE = "#257de0"        # categorical slot 1: treated / after matching
 BLUE_BAND = "#b6d5f8"   # sequential step 150: confidence band
 CONTROL_FILL = "#e9e9e9"
+# Categorical slots of the default palette, one per structure type (violins)
+TYPE_COLORS = {"station": BLUE, "library": "#f47230", "bar": "#00b894", "school": "#f2a600"}
 DROPPED_FILL = "#a6a6a6"
 
-TYPES = [  # H2 anonymity order, most to least anonymous
+TYPES = [  # fixed display order, shared by every figure and table
     ("station", "stations", "'L' stations"),
     ("library", "libraries", "Libraries"),
     ("bar", "bars", "Bars"),
@@ -165,27 +167,48 @@ def figure_treatment_maps():
 
 
 # ---------------------------------------------------------------------------------------
-# Figure 2: tract-level ATEs
+# Figure 2: tract-level CATE distributions with the ATE and its 95% CI
 # ---------------------------------------------------------------------------------------
 def figure_tract_ate():
-    ate = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "ate_by_structure_type.csv").sort_values("h2_anonymity_rank")
-    fig, ax = plt.subplots(figsize=(COLUMN_IN, 1.3), layout="constrained")
-    y = np.arange(len(ate))[::-1]
-    ax.axvline(0, color=TEXT_SECONDARY, linewidth=0.7, linestyle="--", zorder=1)
-    ax.errorbar(ate["ate_per_1000"], y,
-                xerr=[ate["ate_per_1000"] - ate["ci95_low_per_1000"], ate["ci95_high_per_1000"] - ate["ate_per_1000"]],
-                fmt="o", color=TEXT_PRIMARY, markersize=3.5, elinewidth=1.1, capsize=2, zorder=3)
-    for yy, (_, row) in zip(y, ate.iterrows()):
-        ax.annotate(f"{signed(row['ate_per_1000'], 2)} [{plain(row['ci95_low_per_1000'], 2)}, {plain(row['ci95_high_per_1000'], 2)}]",
-                    (row["ci95_high_per_1000"], yy), xytext=(4, 0), textcoords="offset points",
-                    va="center", fontsize=6, color=TEXT_PRIMARY)
-    ax.set_yticks(y)
-    ax.set_yticklabels([f"{lab} (n = {n})" for lab, n in zip(ate["structure_label"], ate["tracts_retained"])])
-    ax.set_xticks([-3, -2, -1, 0, 1, 2, 3, 4])
-    ax.set_xlim(-3.4, 8.3)
-    ax.set_ylim(-0.6, len(ate) - 0.4)
-    ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Incidents per 1,000 residents per year")
+    ate = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "ate_by_structure_type.csv").set_index("structure_type")
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.2), layout="constrained")
+    ax.axhline(0, color=TEXT_SECONDARY, linewidth=0.7, linestyle="--", zorder=1)
+    labels = []
+    for x, (key, prefix, label) in enumerate(TYPES):
+        cates = read_csv(ANALYSIS_DIR / prefix / "tables" / f"{prefix}_cate_by_tract.csv")
+        cates = cates.loc[cates["retained"].astype(bool), "cate"].to_numpy()
+        parts = ax.violinplot(cates, positions=[x], widths=0.78, showextrema=False, bw_method=0.3)
+        for body in parts["bodies"]:
+            body.set_facecolor(TYPE_COLORS[key])
+            body.set_edgecolor(TYPE_COLORS[key])
+            body.set_alpha(0.4)
+            body.set_linewidth(0.8)
+            body.set_zorder(2)
+        # Solid outline on top of the translucent fill
+        for body in ax.violinplot(cates, positions=[x], widths=0.78, showextrema=False, bw_method=0.3)["bodies"]:
+            body.set_facecolor("none")
+            body.set_edgecolor(TYPE_COLORS[key])
+            body.set_linewidth(0.8)
+            body.set_alpha(1)
+            body.set_zorder(3)
+        r = ate.loc[key]
+        ax.errorbar([x], [r["ate_per_1000"]],
+                    yerr=[[r["ate_per_1000"] - r["ci95_low_per_1000"]], [r["ci95_high_per_1000"] - r["ate_per_1000"]]],
+                    fmt="o", color=TEXT_PRIMARY, markersize=3, elinewidth=1.1, capsize=2, zorder=5)
+        # ATE and CI printed in a row above the violins, so no label covers a violin or a dot
+        ax.text(x, 9.6, f"ATE {signed(r['ate_per_1000'], 2)}\n[{plain(r['ci95_low_per_1000'], 2)}, {plain(r['ci95_high_per_1000'], 2)}]",
+                ha="center", va="top", fontsize=5.8, color=TEXT_PRIMARY, linespacing=1.1)
+        labels.append(f"{label}\nn = {int(r['tracts_retained'])}")
+    ax.set_xticks(range(len(TYPES)))
+    ax.set_xticklabels(labels)
+    ax.tick_params(axis="x", length=0)
+    ax.set_xlim(-0.55, len(TYPES) - 0.35)
+    ax.set_ylim(-9, 10)
+    ax.set_yticks([-8, -6, -4, -2, 0, 2, 4, 6])
+    ax.grid(axis="x", visible=False)
+    for tick, line in zip(ax.get_yticks(), ax.get_ygridlines()):
+        line.set_visible(tick != 0)  # the dashed zero line replaces this gridline
+    ax.set_ylabel("CATE, incidents per 1,000\nresidents per year")
     fig.savefig(FIGURES_DIR / "tract_ate.pdf")
     plt.close(fig)
 
@@ -289,8 +312,8 @@ def table_summary():
         r"\midrule",
         r"\multicolumn{5}{@{}l}{\emph{Tract level: incidents per 1,000 residents per year}} \\",
         row("ATE", [fmt_signed(columns[k]["ate_per_1000"], 2) for k, _, _ in TYPES]),
+        row("\\quad standard error", [f"{columns[k]['se_per_1000']:.2f}" for k, _, _ in TYPES]),
         row("\\quad 95\\% CI", [ci(columns[k]["ci95_low_per_1000"], columns[k]["ci95_high_per_1000"], 2) for k, _, _ in TYPES]),
-        row("ATE in outcome SDs", [fmt_signed(columns[k]["ate_sd_units"], 2) for k, _, _ in TYPES]),
         r"\midrule",
         r"\multicolumn{5}{@{}l}{\emph{Rings: incidents per km$^2$ per year}} \\",
         row("ATE, 0--50\\,m", [fmt_signed(ring0[k]["ate"], 0) for k, _, _ in TYPES]),
