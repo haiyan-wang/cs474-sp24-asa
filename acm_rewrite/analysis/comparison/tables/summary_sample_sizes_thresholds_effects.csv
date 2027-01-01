@@ -1,5 +1,5 @@
-structure_label,treated_tracts,control_tracts,controls_dropped_partial_exposure,treated_pruned,control_pruned,tracts_retained,pruning_threshold_radius,covariates_smd_over_0.1_before,covariates_smd_over_0.1_after,ate_per_1000_residents_per_year,ci95_per_1000,ate_outcome_sd_units
-'L' stations,95,692,2,9,20,758,0.492,22,25,1.54,"[-0.66, 3.75]",0.18
-Libraries,80,709,0,6,29,754,0.692,13,14,-0.77,"[-2.99, 1.44]",-0.09
-Bars,350,425,14,8,27,740,0.471,30,20,-0.58,"[-2.04, 0.87]",-0.068
-Public schools,445,341,3,20,20,746,0.392,27,9,0.41,"[-0.99, 1.81]",0.047
+structure_label,treated_tracts,control_tracts,controls_dropped_partial_exposure,treated_pruned,control_pruned,tracts_retained,pruning_threshold_radius,median_treated_members,median_control_members,covariates_smd_over_0.1_before,covariates_smd_over_0.1_after,ate_per_1000_residents_per_year,se_per_1000,ci95_per_1000,ate_outcome_sd_units
+'L' stations,95,692,2,8,22,757,1.014,24.0,16.0,22,26,1.24,0.27,"[0.72, 1.76]",0.144
+Libraries,80,709,0,6,31,752,1.044,24.0,17.0,13,12,-0.83,0.26,"[-1.33, -0.33]",-0.097
+Bars,351,424,14,8,23,744,0.906,18.0,18.0,30,16,-0.43,0.18,"[-0.78, -0.07]",-0.049
+Public schools,445,341,3,18,11,757,0.757,18.0,19.0,27,10,0.37,0.19,"[-0.00, 0.75]",0.043

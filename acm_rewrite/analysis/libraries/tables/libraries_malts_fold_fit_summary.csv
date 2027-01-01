@@ -1,9 +1,21 @@
-fold,repeat,training_tracts,training_treated,estimation_tracts,estimation_treated,optimizer_success,optimizer_message,objective_value,function_evaluations
-0,0,198,20,591,60,True,Optimization terminated successfully.,64.55791940777551,2525
-1,0,197,20,592,60,True,Optimization terminated successfully.,69.19904437695122,19796
-2,0,197,20,592,60,True,Optimization terminated successfully.,65.03949298582798,15265
-3,0,197,20,592,60,True,Optimization terminated successfully.,41.840369708804324,18628
-4,1,198,20,591,60,True,Optimization terminated successfully.,82.11292885190309,3029
-5,1,197,20,592,60,True,Optimization terminated successfully.,39.61134238707851,12458
-6,1,197,20,592,60,True,Optimization terminated successfully.,70.08076694633965,9411
-7,1,197,20,592,60,True,Optimization terminated successfully.,62.89227178215749,7831
+fold,repeat,training_tracts,training_treated,estimation_tracts,estimation_treated,optimizer_success,optimizer_message,objective_value,function_evaluations,fit_seconds
+0,0,395,40,394,40,True,Optimization terminated successfully.,73.67676259091354,18534,463.800298792
+1,0,394,40,395,40,True,Optimization terminated successfully.,97.71352769142895,17994,444.510845375
+2,1,395,40,394,40,True,Optimization terminated successfully.,82.18870812795377,29828,579.3740042909999
+3,1,394,40,395,40,True,Optimization terminated successfully.,96.40899013793427,25579,477.846147375
+4,2,395,40,394,40,True,Optimization terminated successfully.,85.55407444889795,894,22.743367749999948
+5,2,394,40,395,40,True,Optimization terminated successfully.,102.70633363128326,14309,245.84642366700007
+6,3,395,40,394,40,True,Optimization terminated successfully.,96.9945506430896,11868,212.5446199170001
+7,3,394,40,395,40,True,Optimization terminated successfully.,104.13239300505619,12755,199.8245783750001
+8,4,395,40,394,40,True,Optimization terminated successfully.,98.31588207862742,3969,70.2827205000001
+9,4,394,40,395,40,True,Optimization terminated successfully.,100.94699007897404,11662,146.25235345800002
+10,5,395,40,394,40,True,Optimization terminated successfully.,74.99708155351591,16570,171.15008079099994
+11,5,394,40,395,40,True,Optimization terminated successfully.,113.11212934466283,3005,32.60675770800003
+12,6,395,40,394,40,True,Optimization terminated successfully.,100.95286759684107,17712,170.37015370799986
+13,6,394,40,395,40,True,Optimization terminated successfully.,81.33486532747479,11562,115.46972341700007
+14,7,395,40,394,40,True,Optimization terminated successfully.,97.56894428703976,2163,23.11322020900002
+15,7,394,40,395,40,True,Optimization terminated successfully.,93.15243622251528,16365,140.35085116599998
+16,8,395,40,394,40,True,Optimization terminated successfully.,101.49898102474724,12493,110.02692825000008
+17,8,394,40,395,40,True,Optimization terminated successfully.,87.53307772583295,4900,38.15271170900019
+18,9,395,40,394,40,True,Optimization terminated successfully.,101.71241432778358,24536,181.55195516699996
+19,9,394,40,395,40,True,Optimization terminated successfully.,85.34872526573623,2295,23.19447095800001

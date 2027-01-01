@@ -2,20 +2,22 @@ quantity,value,note
 study tracts,789.0,tracts with at least 500 residents
 control tracts dropped: partial exposure,14.0,a bar stood there for part of 2023–25
 tracts analyzed,775.0,
-treated tracts analyzed,350.0,
-control tracts analyzed,425.0,
+treated tracts analyzed,351.0,
+control tracts analyzed,424.0,
 tracts lacking a treated or control match,0.0,CATE undefined
 treated tracts pruned,8.0,radius > mean + 2 SD: no close match (overlap)
-control tracts pruned,27.0,radius > mean + 2 SD
-share of treated tracts pruned,0.022857142857142857,
-treated tracts retained,342.0,
-control tracts retained,398.0,
-pruning threshold (radius),0.47110901848037967,stretched distance
-median treated members per retained group,34.0,
-median control members per retained group,35.0,
-controls used by at least one retained treated tract,409.0,
-mean groups per used control (retained treated tracts),29.17848410757946,control reuse
-max groups per control (retained treated tracts),142.0,control reuse
-folds where the optimizer converged,10.0,of 10
+control tracts pruned,23.0,radius > mean + 2 SD
+share of treated tracts pruned,0.022792022792022793,
+treated tracts retained,343.0,
+control tracts retained,401.0,
+pruning threshold (radius),0.9060915539576277,stretched distance
+median treated members per retained group,18.0,
+median control members per retained group,18.0,
+effective number of treated tracts in the ATE,237.06313892740403,1 / Σ w_j² over treated tracts
+effective number of control tracts in the ATE,253.0968505837595,1 / Σ w_j² over control tracts
+controls used by at least one retained treated tract,383.0,
+mean groups per used control (retained treated tracts),16.06788511749347,control reuse
+max groups per control (retained treated tracts),104.0,control reuse
+folds where the optimizer converged,20.0,of 20
 covariates with |SMD| > 0.1 before matching,30.0,of 30
-covariates with |SMD| > 0.1 after matching,20.0,of 30
+covariates with |SMD| > 0.1 after matching,16.0,of 30

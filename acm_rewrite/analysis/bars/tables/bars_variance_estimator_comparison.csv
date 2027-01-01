@@ -1,0 +1,6 @@
+estimator,sigma2,ate_per_1000,se_per_1000,ci95_low_per_1000,ci95_high_per_1000,note
+Abadie–Imbens σ²_j per tract (headline),3.9321010320586542,-0.42599412989734775,0.17922800773878406,-0.7772810250653646,-0.074707234729331,J = 4 nearest same-arm tracts in the learned metric; conditional on the tracts and match groups
+Constant σ² = cross-validated residual variance,7.720849594790149,-0.42599412989734775,0.2511458981227927,-0.9182400902180214,0.06625183042332594,linear regression on the 30 covariates and treatment; 5-fold CV R² = 0.90
+"Constant σ², adjacent tracts' errors correlated",7.720849594790149,-0.42599412989734775,0.2534703341083311,-0.9227959847496767,0.07080772495498117,residual correlation between adjacent tracts 0.09; Moran's I 0.09
+Population ATE: headline + CATE spread / n,3.9321010320586542,-0.42599412989734775,0.1841087534256221,-0.786847286611567,-0.06514097318312845,generalizes beyond these tracts; upper bound (the CATE spread includes estimation noise)
+Constant σ² = total outcome variance (draft's choice),74.5317386177376,-0.42599412989734775,0.7803046039313192,-1.9553911536027333,1.1034028938080378,not a conditional variance: overstates the SE

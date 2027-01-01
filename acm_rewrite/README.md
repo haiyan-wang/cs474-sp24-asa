@@ -49,7 +49,7 @@ files; the download date and query are saved next to each portal download.
 ## Reproduce Phase B
 
 After Phase A, run the analysis notebooks; the run order and method are in
-`analysis/README.md`. About 5 minutes with the four structure notebooks in parallel.
+`analysis/README.md`. About 35 minutes with the four structure notebooks in parallel on 8 cores.
 
 Conventions: tract key `GEOID` = 11-digit 2020 tract GEOID as a string; projected CRS
 EPSG:26916 (NAD83 / UTM 16N, meters) for every area and distance; covariates stay unscaled

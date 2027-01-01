@@ -1,0 +1,8 @@
+quantity,value
+tracts,789.0
+adjacent_pairs,2593.0
+morans_i_residuals,0.07747647260337263
+adjacent_residual_correlation,0.07499459702623894
+se_homoskedastic_independent,0.3727374856168601
+se_homoskedastic_adjacent_correlated,0.36619882388906566
+se_ratio_adjacent_vs_independent,0.9824577296888364

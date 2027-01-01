@@ -13,14 +13,16 @@ Run each notebook from its own folder (paths are relative to the notebook). Envi
 | Step | Notebook | Run time | Writes |
 |---|---|---|---|
 | 1 | `01_tract_table.ipynb` | under 1 min | `tables/`, `figures/` |
-| 2 | `stations/stations_analysis.ipynb` | about 4.5 min | `stations/tables/`, `stations/figures/` |
-| 2 | `libraries/libraries_analysis.ipynb` | about 5 min | `libraries/tables/`, `libraries/figures/` |
-| 2 | `schools/schools_analysis.ipynb` | about 3.5 min | `schools/tables/`, `schools/figures/` |
-| 2 | `bars/bars_analysis.ipynb` | about 4 min | `bars/tables/`, `bars/figures/` |
+| 2 | `stations/stations_analysis.ipynb` | about 17 min | `stations/tables/`, `stations/figures/` |
+| 2 | `libraries/libraries_analysis.ipynb` | about 35 min | `libraries/tables/`, `libraries/figures/` |
+| 2 | `schools/schools_analysis.ipynb` | about 25 min | `schools/tables/`, `schools/figures/` |
+| 2 | `bars/bars_analysis.ipynb` | about 23 min | `bars/tables/`, `bars/figures/` |
 | 3 | `comparison/compare_structure_types.ipynb` | seconds | `comparison/tables/`, `comparison/figures/` |
 
-The four step-2 notebooks are independent and can run in parallel (the times above were
-measured that way on 2026-12-30; the whole run takes about 5 minutes). In a terminal,
+The four step-2 notebooks are independent and can run in parallel. The times above were
+measured that way on 2026-12-31 on an 8-core Mac, each notebook fitting 2 of its 20 MALTS
+folds at a time (`N_JOBS = 2` at the top of each notebook; raise it when running one notebook
+alone). The whole run takes about 35 minutes. In a terminal,
 from the repository root:
 
 ```
@@ -34,10 +36,8 @@ done; wait
 
 Every table folder has a `README.md` describing each file and column.
 
-**The saved outputs are from the 2026-12-30 run.** Two code changes on 2026-12-31 are not
-yet reflected in them: bar locations are no longer merged within 20 m (`05_structures`,
-already rerun: bars treated 350 → 351) and ring areas are clipped to the city limits ∩ the
-792 city tracts. Rerun this folder before using its numbers.
+The saved outputs are from the 2026-12-31 run, which includes the 2026-12-31 bar-location
+and ring-area changes and the new matching design and variance estimator.
 
 ## Layout
 
@@ -73,32 +73,85 @@ about 400 lines four times; each function is documented where it is defined.
 3. **Outcome.** Non-domestic violent incidents per resident per year, 2023–25. MALTS
    learns its metric on the standardized (z-scored) rate; effects are reported per 1,000
    residents per year and in outcome SDs.
-4. **MALTS.** C = 1, k_train = 15, k_estimation = 20, no reweighting. Repeated stratified
-   K-fold, 5 splits × 2 repeats (libraries: 4 splits, because only 80 tracts are treated),
-   random_state = 42. In each fold the metric is learned on one part and the other parts
-   are matched. Tract j is in tract i's match group if they matched in at least 2 folds.
+4. **MALTS.** C = 1, k_train = 15, k_estimation = 15, no reweighting. Repeated stratified
+   K-fold, 2 splits × 10 repeats, random_state = 42: in each fold the metric is learned on
+   one half of the tracts and every tract of the other half is matched to its 15 nearest
+   treated and 15 nearest control tracts in that half. Each tract is matched 10 times, and
+   a pair of tracts shares the matching half about 5 times. The **match share** of j for i
+   = folds in which j was among i's matches ÷ folds in which both were in the matching
+   half. Tract j is in tract i's match group if its share is at least 75%; each notebook
+   also reports the ATE at 50% (`<type>_match_share_threshold_sensitivity.csv`). Folds run
+   two at a time in separate processes (`N_JOBS`); the results do not depend on it.
 5. **CATE and ATE.** CATE_i = mean outcome of the treated members of i's group − mean of
    its control members, for every tract (treated and control). Match groups whose radius
    (largest stretched distance to a member) exceeds mean + 2 SD are pruned. ATE = mean CATE
    over the retained tracts.
-6. **Variance.** Parikh et al. (2022): Var(ATE) = (1/n²)[Σ Var(CATE_i) + Σ_{i≠k} s²
-   (|T_i∩T_k|/(|T_i||T_k|) + |C_i∩C_k|/(|C_i||C_k|))], where T and C are treated and
-   control group members, s² is the outcome variance and Var(CATE_i) is the draft's
-   heuristic ((q.975 − q.025)/4)² from gradient-boosting quantile fits. 95% CI = ATE ±
-   1.96 SE.
+6. **Variance**, conditional on the tracts and their match groups.
+   - *Model.* Y_j = μ(X_j, T_j) + ε_j, with independent ε_j of variance σ²_j = Var(Y | X_j, T_j):
+     the noise left once the covariates are accounted for.
+   - *Expansion.* With T_i, C_i the treated and control members of i's group and R the n
+     retained tracts, Var(ATE) = (1/n²)[Σ_i Var(CATE_i) + Σ_{i≠k} Cov(CATE_i, CATE_k)], where
+     Var(CATE_i) = Σ_{j∈T_i} σ²_j/|T_i|² + Σ_{j∈C_i} σ²_j/|C_i|² and
+     Cov(CATE_i, CATE_k) = Σ_{j∈T_i∩T_k} σ²_j/(|T_i||T_k|) + Σ_{j∈C_i∩C_k} σ²_j/(|C_i||C_k|).
+     With one constant σ² this is the Parikh et al. (2022) formula.
+   - *Collapsed form.* The ATE is a weighted sum of outcomes, Σ_treated w_j Y_j − Σ_control
+     w_j Y_j, with w_j = (1/n) Σ_{i∈R} 1[j∈T_i]/|T_i| (controls: C_i). Summing the
+     expansion over i and k gives **Var(ATE) = Σ_j w_j² σ²_j**, the conditional variance of a
+     matching estimator in Abadie and Imbens (2006, Econometrica 74(1)). Each notebook checks
+     that Σ ± w_j Y_j reproduces the ATE and saves w_j (`<type>_ate_weight_by_tract.csv`).
+   - *Estimate of σ²_j (headline).* Abadie–Imbens: σ²_j = J/(J+1)·(Y_j − mean of its J = 4
+     nearest same-arm tracts)², nearest in the learned metric (fold-mean weights). It lets
+     the noise differ across tracts. 95% CI = ATE ± 1.96 SE.
+   - *Reported alternatives* (`<type>_variance_estimator_comparison.csv`): one σ² for all
+     tracts (5-fold cross-validated residual variance of a linear regression of the outcome
+     on the 30 covariates and treatment); that with correlated errors between adjacent
+     tracts (residual correlation across queen-contiguous pairs; `<type>_spatial_residual_check.csv`);
+     the population ATE (adds (1/n²) Σ_i (CATE_i − ATE)², an upper bound); and the draft's
+     σ² = total outcome variance, which overstates the SE.
+   - *Not included:* fit noise. Refitting MALTS with another seed gives other groups; the
+     SEs treat the learned metrics and groups as fixed. Averaging over 10 repeats reduces
+     that noise but does not measure it. The standard bootstrap is not a valid substitute:
+     it is inconsistent for nearest-neighbour matching with a fixed number of matches
+     (Abadie and Imbens 2008, Econometrica 76(6)).
 7. **Rings.** Violent incidents per km² per year in 50 m rings out to 400 m, ring area
    clipped to the city limits ∩ the 792 city tracts (the area the incident data cover:
    CPD records nothing past the city limits, and `04_crime` keeps only incidents in the
    city tracts). Treated tracts: around each included structure (averaged within the
    tract). Control tracts: around 20 random points on counted OSM streets inside the tract,
    at least 400 m from any structure of the type. Ring CATEs and ATEs reuse the tract-level
-   match groups and pruning.
+   match groups and pruning. Each ring's variance uses σ²_j from that ring's outcomes
+   (same neighbours rule, same learned metric).
 
 ## Changes from the draft code (`../../scripts/`)
 
-- **Variance:** the draft multiplied the overlap matrices (`np.matmul`) where the formula
-  needs elementwise products, so its SEs were not the estimator's. Fixed in
-  `ate_and_variance`.
+- **Variance, noise level:** the draft used σ² = s², the outcome's variance across all
+  tracts (73.6 for the tract rate per 1,000). That includes the differences between tracts
+  that the covariates explain (cross-validated R² about 0.9), which matching holds fixed;
+  the noise given the covariates is about 7.4. The draft's SEs were about 3 times too
+  large. Replaced by the Abadie–Imbens σ²_j (Method, step 6).
+- **Variance, CATE term:** the draft's Var(CATE_i) = ((q.975 − q.025)/4)² from
+  gradient-boosting quantile fits of the CATEs on the covariates measured how CATEs spread
+  across similar tracts (heterogeneity), not sampling variance. Replaced by the model's
+  Var(CATE_i), which makes the estimator collapse exactly to Σ_j w_j² σ²_j.
+- **Variance, matrix product:** the draft multiplied the overlap matrices (`np.matmul`)
+  where the formula needs elementwise products.
+- **Cross-fitting and group sizes:** the draft used 5 splits × 2 repeats (libraries 4),
+  k_train = 15, k_estimation = 20 and "matched in at least 2 folds". Three problems: (1)
+  the metric was learned on a fifth of the tracts (about 158, of which 19 treated for
+  stations), and the weights changed with the training sample; in a stations test, learning
+  on half the tracts raised the correlation of weights across training samples from 0.88
+  to 0.99. (2) With k_train = 15, each treated training tract's prediction averaged about
+  80% of the other treated training tracts for stations and libraries, whatever the
+  metric, so the treated half of the objective carried almost no information. (3) Groups
+  were coarse and the 2-fold count rule loose: a station tract's group held a median of 33
+  of the 95 treated tracts. Now 2 splits × 10 repeats, k_train = 15, k_estimation = 15 and
+  a 75% match-share threshold. Learning on half the tracts fixes (2): 15 neighbours are
+  about a third of the treated training tracts (stations 15 of about 47, libraries 15 of
+  about 39). Fifteen nearest tracts within a half-sample correspond to about the 30 nearest
+  in the full sample, so the share threshold, not k_estimation alone, sets the group size.
+  A run with k_train = 8 and k_estimation = 12 was tried and dropped: on 8 stations folds
+  the median correlation of covariate shares between folds fell from 0.96 (k_train = 15)
+  to 0.90.
 - **Outcome scale:** the draft fit MALTS on the raw rate (about 0.01), where the
   regularizer swamps the loss and the weights stayed at 1 (no metric learned). Fit on the
   standardized rate instead.
@@ -113,17 +166,21 @@ about 400 lines four times; each function is documented where it is defined.
 
 ## Caveats
 
-- **The variance estimator** treats every shared group member as contributing the full
-  outcome variance s², so the covariance term is about 99.9% of the total. It is likely
-  conservative. The paper needs a section on this (Phase C).
-- **Var(CATE_i)** is a heuristic, not a derived variance.
-- **The learned metric is unstable.** MALTS's objective has many local optima, and COBYLA
-  lands in a different one after tiny input changes. In one schools fold, inputs differing by
-  4×10⁻¹⁶ (pandas' fast vs exact CSV parser) gave objectives of 83.3 vs 76.1 and shared only
-  65% of matched pairs. Past violent crime dominated the metric in both (59% vs 72% of it).
-  The notebooks read CSVs exactly (`float_precision="round_trip"`), so a rerun with the same
-  package versions reproduces the results bit for bit. The ATEs are still one draw over these
-  optima: a stability check over fold seeds is not done yet.
+- **The SEs are conditional** on the learned metrics and match groups (fit noise is not in
+  them; see Method, step 6).
+- **Abadie–Imbens σ²_j assumes close same-arm neighbours.** For the tract outcome the
+  covariates explain about 90% of the variance. For the ring outcomes they explain far less
+  (cross-validated R² 0.13–0.60), so neighbours' expected ring densities differ more
+  and σ²_j is biased upward there (conservative ring intervals).
+- **The learned metric still varies between folds.** MALTS's objective has many
+  near-equivalent optima, and COBYLA stops in different ones. Across the 20 folds, the
+  median correlation between two folds' covariate shares (weight² ÷ sum) is 0.95–0.98
+  (lowest pair 0.81–0.89), against 0.83–0.92 in the draft's design and 0.89–0.96 with
+  k_train = 8 on half the tracts. Match groups average over 20 fits;
+  the variation that remains between seeds (fit noise) is not in the SEs. A rerun with the
+  same package versions reproduces the results bit for bit: CSVs are read exactly
+  (`float_precision="round_trip"`; a last-bit difference once moved a fold's optimum), and
+  a fold's result does not depend on `N_JOBS`.
 - **Balance:** MALTS stretches the covariates that predict the outcome, chiefly past violent
   crime, and balances those. Covariates with small weights can stay unbalanced or get worse
   (see each `<type>_covariate_balance.csv`).

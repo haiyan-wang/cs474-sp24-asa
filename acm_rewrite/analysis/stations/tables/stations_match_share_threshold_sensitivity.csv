@@ -1,0 +1,3 @@
+match_share_threshold,main_estimate,median_treated_members,median_control_members,tracts_lacking_an_arm,treated_pruned,tracts_retained,ate_per_1000,se_per_1000,ci95_low_per_1000,ci95_high_per_1000,effective_n_treated,effective_n_control,covariates_smd_above_0_1_after
+0.5,False,31.0,28.0,0,9,758,1.301678091231672,0.2625026148937991,0.7871729660398259,1.8161832164235183,62.5427035380389,518.2336786853247,26
+0.75,True,24.0,16.0,0,8,757,1.2382752990017034,0.26525339067981707,0.718378653269262,1.7581719447341448,57.75181193290133,493.54612692563705,26
