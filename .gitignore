@@ -3,6 +3,7 @@
 **/.DS_Store
 TODO.md
 NOTES.md
+PAPER_TODO.md
 CLAUDE.md
 aaai_aisi_reviews.pdf
 aaai27_aisi_sub.pdf
@@ -17,3 +18,7 @@ acm_rewrite/data/**
 !acm_rewrite/data/raw/structures/manual_review_decisions.csv
 __pycache__/
 .ipynb_checkpoints/
+
+# Local-only paper files: the ACM LaTeX template and temporary working notes
+acm_rewrite/paper/template/
+TEMP_*
