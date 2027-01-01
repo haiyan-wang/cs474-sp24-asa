@@ -279,6 +279,43 @@ def figure_balance():
 
 
 # ---------------------------------------------------------------------------------------
+# Figure: heatmap of the learned MALTS weight shares (averaged metric), top covariates
+# ---------------------------------------------------------------------------------------
+def figure_weight_heatmap(n_rows=15):
+    shares = read_csv(ANALYSIS_DIR / "comparison" / "tables" / "malts_weight_shares_by_structure_type.csv")
+    order = [label for _, _, label in TYPES]
+    shares["mean"] = shares[order].mean(axis=1)
+    shown = shares.sort_values("mean", ascending=False).head(n_rows)
+    values = 100 * shown[order].to_numpy()
+    # Same linear blue ramp as the analysis notebooks (palette steps 100 to 700)
+    cmap = matplotlib.colors.LinearSegmentedColormap.from_list(
+        "blue_sequential", ["#cce3fd", "#84b9f3", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"])
+    fig, ax = plt.subplots(figsize=(COLUMN_IN, 2.75), layout="constrained")
+    mesh = ax.pcolormesh(values, cmap=cmap, vmin=0, vmax=values.max(), edgecolors="white", linewidth=1.0)
+    for row in range(values.shape[0]):
+        for column in range(values.shape[1]):
+            value = values[row, column]
+            ax.text(column + 0.5, row + 0.5, f"{value:.1f}", ha="center", va="center", fontsize=6,
+                    color="white" if value > 0.5 * values.max() else TEXT_PRIMARY)
+    ax.set_xticks(np.arange(len(order)) + 0.5)
+    ax.set_xticklabels(["'L'\nstations", "Libraries", "Bars", "Public\nschools"])
+    ax.set_yticks(np.arange(n_rows) + 0.5)
+    ax.set_yticklabels([COVARIATE_LABELS[c] for c in shown["covariate"]])
+    ax.set_ylim(n_rows, 0)  # largest share on top
+    ax.tick_params(length=0)
+    ax.grid(False)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    ax.set_title("MALTS weight shares, top 15 covariates", pad=3)
+    bar = fig.colorbar(mesh, ax=ax, shrink=0.8, aspect=30, pad=0.02)
+    bar.set_label("Share of the metric (%)")
+    bar.outline.set_visible(False)
+    bar.ax.tick_params(length=2)
+    fig.savefig(FIGURES_DIR / "malts_weight_heatmap.pdf")
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------------------
 # Generated tables
 # ---------------------------------------------------------------------------------------
 def fmt_signed(value, digits):
@@ -345,6 +382,7 @@ if __name__ == "__main__":
     figure_tract_ate()
     figure_ring_ate()
     figure_balance()
+    figure_weight_heatmap()
     table_summary()
     table_weights()
     print("figures:", sorted(p.name for p in FIGURES_DIR.glob("*.pdf")))
